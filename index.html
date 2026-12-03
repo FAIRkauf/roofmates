@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>roofmates – Alles unter einem Dach.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: freundlich, nachbarschaftlich, sachlich wie ein gutes Stadtteilblatt.
+IDEA: eine Stadtteilkarte am schwarzen Brett, an der Nachbarn Fragen, Tipps und Termine anheften.
+PICTURE: die Deutschlandkarte aus PLZ-Punkten auf Deep Navy, daneben der Kiez mit Beiträgen.
+COLOUR and TYPE: Markenpalette Deep Navy, Slate Blue, Warm Petrol, Royal Purple, Soft Lavender auf Off-White; Archivo + Inter.
+LAYOUT: Karte links, Kiez rechts; unter 600px gestapelt: Titel, Karte, Kiez.
+*/
+:root{color-scheme:light;--navy:#182848;--slate:#4A6FA5;--petrol:#236E6D;--purple:#5E3A87;--lav:#B9A6D3;--off:#F7F6F2;--ink:#182848;--mute:#4A4F5C;--mute2:#5B6070;--line:#E6E8EE;--line2:#EEF0F4;--lavl:#EEE7F6;--petl:#DCEDEC;--slatel:#E3EAF4}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--off);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--slate)}a:hover{color:var(--navy)}
+h1,h2,.disp{font-family:Archivo,Inter,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--lav);outline-offset:2px}
+.wrap{max-width:1320px;margin:0 auto;padding-inline:max(4vw,16px)}
+header.top{background:#fff;border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px;padding-block:14px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.logo b{font-family:Archivo,Inter,sans-serif;font-weight:800;font-size:21px}
+nav.main{display:flex;flex-wrap:wrap;gap:4px 20px;font-weight:500;font-size:15px}
+nav.main a{color:var(--ink);text-decoration:none;padding:6px 0;border-bottom:2px solid transparent}
+nav.main a.on{color:var(--slate);border-color:var(--slate)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 18px;border-radius:10px;border:1.5px solid var(--navy);background:var(--navy);color:#fff;font-weight:600;font-size:15px;text-decoration:none;white-space:nowrap}
+.btn:hover{color:#fff;filter:brightness(1.12)}
+.btn.sl{background:var(--slate);border-color:var(--slate)}
+.btn.pe{background:var(--petrol);border-color:var(--petrol)}
+.btn.la{background:var(--lav);border-color:var(--lav);color:var(--navy)}
+.btn.out{background:#fff;color:var(--slate);border-color:var(--slate)}
+.btn.out:hover{color:var(--navy)}
+.btn.gh{background:#fff;color:var(--navy);border-color:#C8CCD6}
+.btn.sm{min-height:36px;padding:0 12px;font-size:13px;border-radius:8px}
+.chip{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:999px;border:1.5px solid #C8CCD6;background:#fff;color:var(--navy);font-size:14px;font-weight:500}
+.chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.badge{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.b-kenner{color:var(--purple);background:var(--lavl)}
+.b-neu{color:#1B5756;background:var(--petl)}
+.b-ok{color:#1B5756}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px}
+.card h3{margin:0;font-size:17px;font-weight:600}
+.sub{margin:4px 0 12px;font-size:14px;color:var(--mute)}
+.small{font-size:13px;color:var(--mute2)}
+.hero{padding-block:clamp(24px,3vw,40px) 8px}
+.hero h1{margin:0;font-weight:800;font-size:clamp(32px,4vw,46px);line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
+.hero p{margin:10px 0 0;font-size:17px;color:var(--mute);max-width:700px}
+.layout{display:flex;flex-wrap:wrap;gap:24px;padding-block:16px 48px;align-items:flex-start}
+.mapcol{flex:1 1 400px;max-width:560px;border-radius:20px;padding:20px;color:#fff;background-color:var(--navy);background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:28px 28px}
+.side{flex:999 1 460px;display:flex;flex-direction:column;gap:20px}
+.map{position:relative;width:100%;aspect-ratio:3/4;margin-top:8px;overflow:hidden;border-radius:12px;touch-action:none;cursor:grab;background:rgba(255,255,255,.03)}
+.map.drag{cursor:grabbing}.map.drag .layer{transition:none}
+.layer{position:absolute;transition:left .3s,top .3s,width .3s,height .3s}
+.zoomctl{position:absolute;right:8px;top:8px;z-index:10;display:flex;flex-direction:column;gap:6px}
+.zoomctl button{width:40px;height:40px;border-radius:10px;border:0;background:#fff;color:#182848;font-size:20px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.zoomctl button:disabled{opacity:.45;cursor:default}
+.zoomlvl{position:absolute;left:8px;bottom:8px;z-index:10;background:rgba(24,40,72,.85);color:#fff;font-size:12px;font-weight:600;padding:4px 8px;border-radius:6px;pointer-events:none}
+.dot{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;padding:0;border:0;background:transparent;display:flex;align-items:center;justify-content:center}
+.dot.vd{width:22px;height:22px;margin:-11px 0 0 -11px}
+.dot span{display:block;border-radius:50%;transition:transform .2s}
+.dot:hover span{transform:scale(1.35)}
+.pulse{animation:pulse 1.8s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(185,166,211,.75)}100%{box-shadow:0 0 0 18px rgba(185,166,211,0)}}
+@media (prefers-reduced-motion:reduce){.pulse{animation:none}.dot span{transition:none}}
+.pin{position:absolute;transform:translate(-50%,-115%);width:24px;height:24px;border-radius:7px 7px 7px 2px;padding:0;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.35);border:2px solid #fff}
+.mlabel{position:absolute;transform:translate(12px,-50%);font-size:12px;color:#A9B7D0;pointer-events:none;white-space:nowrap}
+.callout{position:absolute;background:var(--lav);color:var(--navy);font-weight:600;font-size:13px;padding:5px 10px;border-radius:8px;white-space:nowrap;pointer-events:none}
+.seek{flex:1 1 140px;background:rgba(255,255,255,.1);border-radius:10px;padding:10px 12px}
+.seek .num{font-family:Archivo,Inter,sans-serif;font-weight:800;font-size:28px;line-height:1}
+.togg{min-height:34px;padding:0 12px;border-radius:999px;font-size:13px;font-weight:600}
+.tabs{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:18px;border-bottom:1px solid var(--line)}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 2px;min-height:44px;font-weight:600;font-size:15px;color:var(--ink)}
+.tabs button.on{color:var(--slate);border-color:var(--slate)}
+.tabs .c{font-weight:500;color:var(--mute2)}
+.thread{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--line2);align-items:flex-start}
+.thread .t{font-size:16px;font-weight:600;line-height:1.35;background:none;border:0;padding:0;text-align:left;color:var(--ink)}
+.thread .t:hover{color:var(--slate);text-decoration:underline}
+.meta{font-size:13px;color:var(--mute2);margin-top:4px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+.same{margin-top:8px;min-height:34px;padding:0 12px;border-radius:999px;font-size:13px;font-weight:600;border:1.5px solid #C8CCD6;background:#fff}
+.same.on{background:var(--lav);border-color:var(--lav)}
+.bar{height:8px;border-radius:99px;background:var(--line2);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px}
+.row{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line2)}
+.av{flex:none;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600}
+.poll{position:relative;overflow:hidden;text-align:left;background:#EFEEE8;border-radius:10px;padding:0 14px;min-height:44px;display:flex;justify-content:space-between;align-items:center;border:1.5px solid transparent;width:100%}
+.poll.on{border-color:var(--slate)}
+.poll i{position:absolute;left:0;top:0;bottom:0;transition:width .4s}
+.poll span{position:relative}
+.cmp{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);margin-top:16px;font-size:14px}
+.cmp>div{padding:9px 8px 9px 0;border-top:1px solid var(--line2)}
+.field{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}
+.field input,.field select,.field textarea{font-size:16px;font-weight:500;padding:11px 13px;border:1.5px solid #C8CCD6;border-radius:10px;min-height:46px;background:#fff}
+.field textarea{min-height:120px;resize:vertical}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px}
+.list a.item,.list button.item{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;color:var(--ink);text-decoration:none}
+.list .item:hover{border-color:var(--slate)}
+.back{display:inline-flex;align-items:center;gap:6px;font-weight:600;background:none;border:0;color:var(--slate);padding:8px 0;min-height:44px}
+.answer{padding:16px 0;border-top:1px solid var(--line2)}
+.answer.exp{background:#F4F8F7;border-radius:12px;padding:16px;border:1px solid var(--petl);margin-top:12px}
+dialog{border:0;border-radius:18px;padding:0;max-width:560px;width:calc(100% - 32px);color:var(--ink);box-shadow:0 20px 60px rgba(24,40,72,.35)}
+dialog::backdrop{background:rgba(24,40,72,.45)}
+.dlg{padding:22px;display:flex;flex-direction:column;gap:14px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 18px;border-radius:12px;font-weight:500;font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:20;max-width:calc(100% - 32px)}
+footer{border-top:1px solid var(--line);background:#fff}
+footer .wrap{padding-block:22px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;font-size:14px;color:var(--mute)}
+.kpi{font-family:Archivo,Inter,sans-serif;font-weight:800;font-size:clamp(28px,4vw,40px);line-height:1.05}
+
+.tiles{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));grid-template-rows:repeat(7,auto) 14px repeat(3,auto);gap:3px;margin-top:10px}
+.tile{aspect-ratio:1/1;border:0;border-radius:6px;padding:0;font-size:9.5px;font-weight:700;display:flex;align-items:center;justify-content:center;transition:transform .15s}
+.tile:hover{transform:scale(1.12);position:relative;z-index:2}
+@media(max-width:600px){.tile span{display:none}}
+@media(max-width:600px){.hero p{font-size:16px}.mapcol{padding:14px}nav.main{order:3;width:100%;flex-wrap:nowrap;overflow-x:auto;gap:18px}header.top .btn{order:2;min-height:40px;padding:0 14px}}
+
+.shell{display:grid;grid-template-columns:232px minmax(0,1fr) 320px;gap:24px;max-width:1400px;margin:0 auto;padding:0 20px}
+.shell.wide{grid-template-columns:232px minmax(0,1fr)}
+.snav{position:sticky;top:0;height:100vh;padding:16px 0;display:flex;flex-direction:column;gap:2px;overflow-y:auto}
+.snav .logo{padding:6px 14px 14px}
+.nl{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:999px;color:var(--ink);text-decoration:none;font-size:16px;font-weight:500;min-height:44px}
+.nl:hover{background:#fff;color:var(--ink)}
+.nl.on{font-weight:700;background:#fff;box-shadow:0 1px 0 var(--line)}
+.nl .cnt{margin-left:auto;background:var(--purple);color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:1px 7px}
+.mainc{min-width:0;padding:18px 0 64px}
+.rail{position:sticky;top:0;height:100vh;overflow-y:auto;padding:18px 0 40px;display:flex;flex-direction:column;gap:16px}
+.mtop{display:none;position:sticky;top:0;z-index:14;background:#fff;border-bottom:1px solid var(--line);padding:10px 14px;align-items:center;justify-content:space-between;gap:10px}
+.bnav{display:none;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);z-index:15;overflow-x:auto;padding:4px 6px calc(4px + env(safe-area-inset-bottom))}
+.bnav a{flex:1 0 64px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;color:var(--mute2);text-decoration:none;font-size:11px;font-weight:600;min-height:48px}
+.bnav a.on{color:var(--slate)}
+@media(max-width:1180px){.shell{grid-template-columns:220px minmax(0,1fr)}.rail{display:none}}
+@media(max-width:820px){.shell,.shell.wide{grid-template-columns:minmax(0,1fr);padding:0 12px}.snav{display:none}.mtop,.bnav{display:flex}body{padding-bottom:72px}}
+.pagehead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:14px}
+.pagehead h1{margin:0;font-family:Archivo,Inter,sans-serif;font-weight:800;font-size:clamp(28px,3.4vw,38px);line-height:1.08}
+.pagehead p{margin:6px 0 0;color:var(--mute);max-width:640px}
+.composer{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;gap:12px}
+.composer textarea{width:100%;border:0;resize:vertical;min-height:52px;font-size:17px;padding:6px 0;background:transparent}
+.composer textarea:focus{outline:none}
+.composer input.ct{width:100%;border:0;border-bottom:1px solid var(--line2);font-size:18px;font-weight:600;padding:6px 0;background:transparent}
+.composer input.ct:focus{outline:none;border-color:var(--slate)}
+.composer select{border:1.5px solid #C8CCD6;border-radius:999px;padding:0 12px;min-height:38px;background:#fff;font-size:14px;font-weight:500}
+.sorttabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:14px 0 10px}
+.sorttabs button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 12px;min-height:44px;font-weight:600;color:var(--mute2)}
+.sorttabs button.on{color:var(--ink);border-color:var(--slate)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}
+.chips .chip{flex:none}
+.post{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 16px 12px;display:flex;gap:12px;margin-bottom:10px}
+.post.exp{border-color:#BFDCDA;background:linear-gradient(0deg,#fff,#fff) padding-box}
+.post.news{border-color:#D9CCEB}
+.post.hidden{opacity:.75;background:#F3F2EE}
+.vote{display:flex;flex-direction:column;align-items:center;flex:none;width:40px}
+.vote button{width:38px;height:34px;border:0;background:none;border-radius:8px;color:var(--mute2);display:flex;align-items:center;justify-content:center}
+.vote button:hover{background:var(--off)}
+.vote button.up.on{color:#236E6D;background:var(--petl)}
+.vote button.dn.on{color:#B3261E;background:#FBE9E7}
+.vote b{font-size:15px;line-height:1.2}
+.vote.h{flex-direction:row;width:auto;gap:2px;background:var(--off);border-radius:999px;padding:0 4px}
+.vote.h button{width:34px;height:32px}
+.pbody{flex:1;min-width:0}
+.ptitle{display:block;font-size:17px;font-weight:600;line-height:1.35;text-align:left;background:none;border:0;padding:0;color:var(--ink);margin-top:4px}
+.ptitle:hover{color:var(--slate)}
+.ptext{margin:6px 0 0;color:#2E3850;font-size:15px}
+.pmeta{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:13px;color:var(--mute2)}
+.pmeta b{color:var(--ink)}
+.pact{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:10px;align-items:center}
+.pact button{display:inline-flex;align-items:center;gap:6px;background:none;border:0;color:var(--mute2);font-size:14px;font-weight:500;padding:6px 8px;border-radius:999px;min-height:36px}
+.pact button:hover{background:var(--off);color:var(--ink)}
+.pact button.on{color:var(--purple)}
+.b-ver{color:#fff;background:#236E6D}
+.b-cat{background:#EFEEE8;color:#3B404C}
+.b-kiez{background:#E3EAF4;color:#182848}
+.expbox{margin-top:10px;background:#EEF6F5;border:1px solid #BFDCDA;border-radius:12px;padding:10px 12px;font-size:14px}
+.ans{display:flex;gap:12px;padding:16px;border:1px solid var(--line);border-radius:14px;background:#fff;margin-top:10px}
+.ans.exp{background:#EEF6F5;border-color:#9FCBC8;box-shadow:inset 4px 0 0 #236E6D}
+.av2{flex:none;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+.rcard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px}
+.rcard h3{margin:0 0 8px;font-size:16px;font-weight:700}
+.ev{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line2)}
+.ev:first-of-type{border-top:0}
+.evdate{flex:none;width:52px;border-radius:10px;text-align:center;padding:6px 0;font-weight:700;line-height:1.1}
+.evdate small{display:block;font-size:11px;font-weight:600;text-transform:uppercase}
+.evdate b{font-size:20px}
+.t-spr{background:#DCEDEC;color:#1B5756}.t-web{background:#EEE7F6;color:#5E3A87}.t-tre{background:#E3EAF4;color:#182848}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .dow{font-size:12px;font-weight:700;color:var(--mute2);text-align:center;padding:4px 0}
+.cal button{background:#fff;border:1px solid var(--line);border-radius:10px;min-height:64px;padding:6px;text-align:left;display:flex;flex-direction:column;gap:4px;font-size:14px}
+.cal button.out{opacity:.4}
+.cal button.today{border-color:var(--slate);box-shadow:inset 0 0 0 1px var(--slate)}
+.cal button.sel{background:var(--navy);color:#fff;border-color:var(--navy)}
+.cal .dots{display:flex;gap:3px;flex-wrap:wrap}
+.cal .dots i{width:8px;height:8px;border-radius:50%}
+.rsvp{display:flex;gap:6px;flex-wrap:wrap}
+.dm{display:grid;grid-template-columns:280px minmax(0,1fr);background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;min-height:520px}
+.dml{border-right:1px solid var(--line);overflow-y:auto}
+.dml button{display:flex;gap:10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line2);padding:12px 14px;align-items:center}
+.dml button.on{background:var(--off)}
+.dmc{display:flex;flex-direction:column;min-width:0}
+.dmh{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center}
+.dmb{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:8px;max-height:460px}
+.msg{max-width:78%;padding:10px 14px;border-radius:16px;font-size:15px;line-height:1.45}
+.msg.in{background:var(--off);align-self:flex-start;border-bottom-left-radius:4px}
+.msg.out{background:var(--slate);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.dmf{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+.dmf input{flex:1;border:1.5px solid #C8CCD6;border-radius:999px;padding:0 16px;min-height:44px;font-size:16px}
+@media(max-width:820px){.dm{grid-template-columns:minmax(0,1fr)}.dm.open .dml{display:none}.dm:not(.open) .dmc{display:none}}
+.badgegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.bdg{border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center;background:#fff}
+.bdg.lock{opacity:.45;filter:grayscale(1)}
+.bdg .ico{width:52px;height:52px;border-radius:50%;margin:0 auto 8px;display:flex;align-items:center;justify-content:center}
+.lvbar{height:10px;border-radius:99px;background:var(--line2);overflow:hidden}
+.lvbar i{display:block;height:100%;background:linear-gradient(90deg,#4A6FA5,#5E3A87);border-radius:99px}
+.search{width:100%;border:1.5px solid #C8CCD6;border-radius:999px;padding:0 18px;min-height:46px;font-size:16px;background:#fff}
+.kb{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px}
+.kb button.item{display:flex;flex-direction:column;gap:8px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;color:var(--ink)}
+.kb button.item:hover{border-color:var(--slate)}
+.chanhead{background:var(--navy);color:#fff;border-radius:18px;padding:22px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<dialog id="dlg"></dialog>
+<script>
+{
+const R = [['01','Dresden',13.7,51.05],['02','Bautzen',14.6,51.2],['03','Cottbus',14.3,51.75],['04','Leipzig',12.4,51.35],['06','Halle',11.95,51.5],['07','Jena',11.6,50.9],['08','Zwickau',12.45,50.6],['09','Chemnitz',12.95,50.82],['10','Berlin-Mitte',13.4,52.52],['12','Berlin-Süd',13.55,52.36],['13','Berlin-Nord',13.3,52.66],['14','Potsdam',12.95,52.38],['15','Frankfurt (Oder)',14.4,52.3],['16','Eberswalde',13.8,52.86],['17','Neubrandenburg',13.3,53.6],['18','Rostock',12.1,54.1],['19','Schwerin',11.4,53.6],['20','Hamburg',10.0,53.55],['21','Lüneburg',10.4,53.25],['22','Hamburg-Nord',9.85,53.75],['23','Lübeck',10.7,53.87],['24','Kiel',10.1,54.3],['25','Husum',9.1,54.4],['26','Oldenburg',8.2,53.15],['27','Bremerhaven',8.6,53.5],['28','Bremen',8.8,53.08],['29','Celle',10.1,52.7],['30','Hannover',9.73,52.37],['31','Hildesheim',9.95,52.12],['32','Herford',8.7,52.15],['33','Bielefeld',8.5,51.9],['34','Kassel',9.5,51.3],['35','Gießen',8.7,50.6],['36','Fulda',9.7,50.55],['37','Göttingen',9.95,51.55],['38','Braunschweig',10.5,52.27],['39','Magdeburg',11.6,52.13],['40','Düsseldorf',6.78,51.23],['41','Mönchengladbach',6.4,51.15],['42','Wuppertal',7.15,51.25],['44','Dortmund',7.45,51.52],['45','Essen',7.0,51.45],['46','Bocholt',6.75,51.75],['47','Duisburg',6.55,51.42],['48','Münster',7.62,51.96],['49','Osnabrück',8.05,52.28],['50','Köln',6.95,50.93],['51','Bergisch Gladbach',7.25,50.98],['52','Aachen',6.1,50.77],['53','Bonn',7.1,50.7],['54','Trier',6.65,49.75],['55','Bad Kreuznach',7.85,49.85],['56','Koblenz',7.6,50.35],['57','Siegen',8.0,50.87],['58','Hagen',7.5,51.32],['59','Hamm',7.9,51.65],['60','Frankfurt',8.68,50.11],['61','Bad Homburg',8.6,50.32],['63','Aschaffenburg',9.1,50.0],['64','Darmstadt',8.65,49.85],['65','Wiesbaden',8.24,50.08],['66','Saarbrücken',7.0,49.23],['67','Kaiserslautern',7.75,49.42],['68','Mannheim',8.47,49.49],['69','Heidelberg',8.75,49.38],['70','Stuttgart',9.18,48.78],['71','Ludwigsburg',8.95,48.95],['72','Tübingen',9.05,48.5],['73','Göppingen',9.65,48.7],['74','Heilbronn',9.22,49.14],['75','Pforzheim',8.7,48.88],['76','Karlsruhe',8.4,49.0],['77','Offenburg',7.95,48.47],['78','Konstanz',8.7,47.9],['79','Freiburg',7.85,47.99],['80','München',11.58,48.14],['81','München-Süd',11.75,48.0],['82','Starnberg',11.3,47.95],['83','Rosenheim',12.15,47.85],['84','Landshut',12.15,48.5],['85','Ingolstadt',11.45,48.68],['86','Augsburg',10.9,48.37],['87','Kempten',10.3,47.73],['88','Ravensburg',9.6,47.78],['89','Ulm',10.0,48.4],['90','Nürnberg',11.08,49.45],['91','Erlangen',10.7,49.6],['92','Weiden',12.1,49.6],['93','Regensburg',12.1,49.02],['94','Passau',13.3,48.6],['95','Bayreuth',11.65,50.0],['96','Bamberg',10.9,50.05],['97','Würzburg',9.95,49.8],['98','Suhl',10.7,50.6],['99','Erfurt',11.03,50.98]];
+const BIG = ['10','12','13','20','22','50','60','80','81','40','70','04','01','30','28','90','44','45','68'];
+const LN = { disk: 'Diskussionen', ges: 'Kiez-Wissen', erf: 'Empfehlungen', tre: 'Treffen' };
+const KEY = { disk: 3, ges: 11, erf: 5, tre: 7 }, MUL = { disk: 1, ges: 0.8, erf: 0.6, tre: 0.3 };
+const T = {
+  disk: [['Mieter', 'Neubau an der Ecke: Werden das Miet- oder Eigentumswohnungen?', 34, 'vor 2 Std.'], ['Vermieter', 'Neuer Grundsteuer-Hebesatz in {c}: Was zahlt ihr jetzt?', 21, 'vor 5 Std.'], ['Käufer', 'Kennt jemand die Häuserzeile am Stadtpark? Gab es dort Feuchtigkeit im Keller?', 18, 'gestern'], ['Verkäufer', 'Wie schnell verkaufen sich Wohnungen gerade in {c}?', 9, 'vor 2 Tagen'], ['Mieter', 'Fernwärme-Ausbau im Viertel: Ist euer Haus schon angeschlossen?', 27, 'vor 3 Tagen']],
+  ges: [['Mieter', 'Neuer Mietspiegel {c}: Was hat sich geändert?', 19, 'vor 1 Std.'], ['Vermieter', 'Ferienwohnungen und Zweckentfremdung: Was gilt in {c}?', 13, 'vor 4 Std.'], ['Käufer', 'Bebauungsplan im Viertel: Weiß jemand, was dort geplant ist?', 11, 'gestern'], ['Verkäufer', 'Bodenrichtwerte in {c} richtig lesen: so geht es', 8, 'vor 2 Tagen']],
+  erf: [['Vermieter', 'Wer kann einen zuverlässigen Elektriker in {c} empfehlen?', 14, 'vor 3 Std.'], ['Mieter', 'Empfehlung: Umzugsfirma, die pünktlich und sorgfältig war', 9, 'gestern'], ['Käufer', 'Gutachter für eine Altbau-Besichtigung in {c} gesucht', 17, 'vor 2 Tagen'], ['Vermieter', 'Hausverwaltung für ein kleines Mehrfamilienhaus: Wen nutzt ihr?', 22, 'vor 4 Tagen'], ['Verkäufer', 'Fotograf für Wohnungsfotos: Wer hat gute Erfahrungen gemacht?', 6, 'vor 5 Tagen']],
+  tre: [['Vermieter', 'Vermieter-Stammtisch {c}: nächster Termin Donnerstag, 19 Uhr', 14, 'in 2 Tagen'], ['Mieter', 'Gemeinsam zur Mieterversammlung im Viertel', 7, 'nächste Woche'], ['Käufer', 'Käufer-Runde: Finanzierung 2027 im Austausch', 11, 'in 9 Tagen'], ['Alle', 'Online-Sprechstunde mit einer Gutachterin', 26, 'in 12 Tagen']]
+};
+const BADGE = { Mieter: 'background:#E3EAF4;color:#182848', Vermieter: 'background:#DCEDEC;color:#1B5756', 'Käufer': 'background:#EEE7F6;color:#5E3A87', 'Verkäufer': 'background:#182848;color:#fff', Alle: 'background:#EEF0F4;color:#3B404C' };
+const HELP = {
+  disk: ['Wofür sind Diskussionen da?', 'Für Fragen und Gespräche über alles, was gerade in deinem Viertel passiert: ein bestimmtes Haus, ein Neubau an der Ecke, Mieten, Grundsteuer oder Nebenkosten vor Ort. Hier schreibst du, wenn du gerade eine konkrete Frage hast und die Meinung deiner Nachbarn hören willst.', 'Zum Beispiel: „Kennt jemand die Häuser am Stadtpark?“'],
+  ges: ['Wofür ist Kiez-Wissen da?', 'Für Wissen über die Gegend, das lange gültig bleibt: Mietspiegel, Bebauungspläne, Regeln der Stadt, Bodenrichtwerte oder wie man einen Termin beim Amt bekommt. Hier teilst du, was alle im Viertel wissen sollten, am besten mit Link zur Quelle.', 'Zum Beispiel: „Neuer Mietspiegel: Was hat sich geändert?“'],
+  erf: ['Wofür sind Empfehlungen da?', 'Für Dienstleister aus der Nähe: Handwerker, Hausverwaltungen, Gutachter, Umzugsfirmen oder Fotografen. Frag nach einer Empfehlung oder empfiehl jemanden, mit dem du zufrieden warst. Mit Namen werden nur gute Erfahrungen genannt.', 'Zum Beispiel: „Wer kennt einen zuverlässigen Elektriker?“'],
+  tre: ['Wofür sind Treffen da?', 'Für Termine im Viertel, online oder vor Ort: Vermieter-Stammtisch, Mieterversammlung, Käufer-Runden oder Sprechstunden mit Experten. Sag mit „Ich komme“ zu oder lade selbst zu einem Treffen ein.', 'Zum Beispiel: „Vermieter-Stammtisch, Donnerstag 19 Uhr“']
+};
+const helpBox = (l) => '<div style="margin-top:14px;background:var(--off);border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="flex:none;margin-top:2px" fill="none" stroke="#4A6FA5" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><div><div style="font-weight:600;font-size:14px">' + HELP[l][0] + '</div><div style="font-size:14px;color:var(--mute);margin-top:2px">' + HELP[l][1] + '</div><div class="small" style="margin-top:4px;font-style:italic">' + HELP[l][2] + '</div></div></div>';
+const SAME = { disk: ['Ich habe die gleiche Frage', 'Du auch ✓'], ges: ['Interessiert mich auch', 'Du auch ✓'], erf: ['Suche ich auch', 'Du auch ✓'], tre: ['Ich komme', 'Du kommst ✓'], bau: ['Interessiert mich auch', 'Du auch ✓'] };
+const EX = [['Sabine Keller', 'Fachanwältin für Mietrecht'], ['Murat Demir', 'Sachverständiger für Immobilienbewertung'], ['Jana Lehmann', 'Finanzierungsberaterin'], ['Thomas Richter', 'Hausverwalter'], ['Elena Novak', 'Energieberaterin'], ['Markus Brandt', 'Steuerberater für Immobilien']];
+const AUTH = ['Lena M.', 'Kai R.', 'Aylin S.', 'Jonas W.', 'Petra H.', 'Ömer K.', 'Sofia B.'];
+const TOP = ['Mietrecht und Nebenkosten', 'Kaufen und Finanzieren', 'Handwerker und Sanierung', 'Vermietung', 'Behörden und Bauanträge'];
+const PJ = [['Neubau an der Hauptstraße', 'ca. 80 Wohnungen, davon 30 % gefördert', 'Im Bau', 'Fertig 2027'], ['Umbau Bürogebäude zu Wohnungen', '45 Mietwohnungen im ehemaligen Verwaltungsbau', 'Genehmigt', 'Baustart 2027'], ['Sanierung Wohnanlage am Park', 'Energetische Sanierung von 120 Wohnungen', 'Im Bau', 'Bis Sommer 2027'], ['Neues Quartier am Bahnhof', 'Wohnen, Gewerbe und Kita auf früherer Bahnfläche', 'In Planung', 'Bebauungsplan in Aufstellung'], ['Nachverdichtung im Innenhof', '12 Eigentumswohnungen im Hinterhof', 'Geplant', 'Bauantrag gestellt'], ['Seniorenwohnen an der Ecke', '60 barrierefreie Wohnungen mit Pflegeangebot', 'Im Bau', 'Fertig 2028']];
+const WQ = [['Wie lange hast du hier nach deiner Wohnung gesucht?', ['Unter 1 Monat', '1–3 Monate', '3–6 Monate', 'Länger als 6 Monate']], ['Wie viele Leute waren bei deiner letzten Besichtigung?', ['Unter 5', '5–15', '15–40', 'Mehr als 40']], ['Wie lange hat dein Verkauf gedauert, vom Inserat bis zum Notar?', ['Unter 2 Monate', '2–4 Monate', '4–8 Monate', 'Länger']], ['Wie schnell reagiert deine Hausverwaltung auf Mängel?', ['Am selben Tag', 'Innerhalb einer Woche', 'Nach mehreren Wochen', 'Gar nicht']]];
+const SL = ['Ruhe', 'ÖPNV', 'Parken', 'Einkaufen', 'Grünflächen', 'Nachbarschaft'];
+const CL = [['Es ist ruhig hier', 'Es ist eher laut hier'], ['Bus und Bahn sind gut erreichbar', 'Bus und Bahn sind schlecht erreichbar'], ['Man findet leicht einen Parkplatz', 'Parken ist schwierig'], ['Einkaufen geht alles zu Fuß', 'Für den Einkauf braucht man das Auto'], ['Parks und Grün sind nah', 'Es gibt wenig Grün in der Nähe'], ['Die Nachbarschaft ist freundlich', 'Man kennt seine Nachbarn kaum']];
+const BODY = {
+  disk: (c) => 'Ich wohne seit ein paar Jahren in ' + c + ' und frage mich das gerade. Hat jemand von euch Erfahrungen damit oder weiß mehr? Ich freue mich über jeden Hinweis aus der Nachbarschaft.',
+  ges: (c) => 'Ich habe mich etwas eingelesen und fasse zusammen, was ich für ' + c + ' herausgefunden habe. Ergänzt gerne, wenn ihr mehr wisst oder etwas nicht stimmt, am besten immer mit Link zur offiziellen Quelle.',
+  erf: (c) => 'Ich suche jemanden aus ' + c + ' oder Umgebung. Wichtig sind mir Zuverlässigkeit und faire Preise. Wen habt ihr selbst beauftragt und wart zufrieden?',
+  tre: (c) => 'Wir treffen uns wieder in lockerer Runde in ' + c + '. Alle sind willkommen, egal ob ihr schon lange dabei seid oder neu im Kiez. Die genaue Adresse sehen alle, die zugesagt haben.',
+  bau: (c) => 'Hier sammeln wir alles, was wir über dieses Bauprojekt in ' + c + ' wissen: Zeitplan, Baulärm, Zufahrten und was das für die Nachbarschaft bedeutet. Bitte nur gesicherte Infos, am besten mit Quelle.'
+};
+const ANS = {
+  disk: [['exp', 'Gute Frage. Am schnellsten kommst du über die öffentlichen Unterlagen der Stadt weiter, viele Pläne und Bescheide sind online einsehbar. Wenn es um deinen konkreten Fall geht, schauen wir uns die Unterlagen gerne gemeinsam an.'], ['kenner', 'Bei uns in der Straße war das letztes Jahr ähnlich. Ich habe einfach beim Amt angerufen, die Auskunft war kostenlos und sehr freundlich.'], ['user', 'Danke fürs Fragen, das interessiert mich auch. Ich bleibe dran!']],
+  ges: [['kenner', 'Sehr hilfreiche Zusammenfassung, danke! Ich würde noch ergänzen, dass sich die Angaben jährlich ändern können. Also immer aufs Datum schauen.'], ['exp', 'Fachlich passt das so. Wichtig ist nur, die Werte immer im Zusammenhang mit der Lage und dem Zustand der Immobilie zu sehen.'], ['user', 'Genau das habe ich gesucht. Kommt in meine Lesezeichen.']],
+  erf: [['kenner', 'Ich war mit dem Betrieb bei uns um die Ecke sehr zufrieden: pünktlich, sauber und ein fairer Kostenvoranschlag. Schreib mir gerne, dann gebe ich dir den Kontakt.'], ['user', 'Wir hatten letztes Jahr dasselbe Problem. Zwei Angebote einholen lohnt sich auf jeden Fall.'], ['exp', 'Achte bei Angeboten darauf, dass die Leistungen genau beschrieben sind. Dann kannst du sie gut vergleichen.']],
+  tre: [['kenner', 'Ich bin dabei! Beim letzten Mal waren wir zu zwölft, das war richtig gut.'], ['user', 'Ich komme zum ersten Mal, freue mich drauf.'], ['exp', 'Wenn ihr mögt, bringe ich zum nächsten Termin ein paar Infos zu aktuellen Fragen mit.']],
+  bau: [['kenner', 'Laut Aushang am Bauzaun ist die Fertigstellung für Ende nächsten Jahres geplant. Ich halte euch auf dem Laufenden.'], ['user', 'Weiß jemand, ob die Zufahrt während der Bauzeit gesperrt wird?'], ['exp', 'Bei größeren Bauvorhaben lohnt ein Blick in die öffentlich ausgelegten Pläne. Dort stehen oft auch Angaben zur Bauzeit.']]
+};
+const EXP = [
+  ['Kauf', 'So lief unser Wohnungskauf, vom ersten Besichtigungstermin bis zum Notar', 'Frankfurt', 'Kai R.', ['Wir haben acht Monate gesucht und am Ende eine Dreizimmerwohnung im Altbau gekauft. Am meisten geholfen hat uns, die Finanzierung früh zu klären, bevor wir überhaupt Besichtigungen gemacht haben.', 'Unterschätzt haben wir die Unterlagen: Teilungserklärung, Protokolle der Eigentümerversammlungen und den Wirtschaftsplan sollte man wirklich lesen. Dort stehen anstehende Sanierungen.', 'Der Notartermin selbst war unspektakulär. Wichtig: den Vertragsentwurf vorher in Ruhe durchgehen und Fragen vorab stellen.']],
+  ['Verkauf', 'Verkauf ohne Makler: was geklappt hat und was nicht', 'Köln', 'Petra H.', ['Wir wollten die Provision sparen und haben selbst verkauft. Gute Fotos und ein vollständiges Exposé waren das Wichtigste, danach kamen die Anfragen fast von allein.', 'Schwierig war die Preisfindung. Eine unabhängige Bewertung hat uns geholfen, nicht zu hoch einzusteigen.', 'Nach drei Monaten war der Kaufvertrag unterschrieben. Würden wir wieder so machen, mit professioneller Begleitung im Hintergrund.']],
+  ['Vermietung', 'Mein erstes Jahr als Vermieter: diese Fehler würde ich nicht wiederholen', 'Leipzig', 'Ömer K.', ['Ich habe meine erste Wohnung zu schnell vermietet, weil ich Leerstand vermeiden wollte. Heute nehme ich mir Zeit für die Auswahl und hole Unterlagen vollständig ein.', 'Die erste Nebenkostenabrechnung war mehr Arbeit als gedacht. Seitdem sammle ich alle Belege digital in einem Ordner.', 'Mein Tipp: Ein gutes Verhältnis zu den Mietern spart später viel Ärger.']],
+  ['Miete', 'Besichtigung mit 40 Leuten: So haben wir die Wohnung trotzdem bekommen', 'München', 'Aylin S.', ['Wir hatten eine vollständige Bewerbungsmappe dabei: Selbstauskunft, Einkommensnachweise, Schufa und ein kurzes Anschreiben mit Foto.', 'Nach der Besichtigung haben wir am selben Abend eine kurze, freundliche Nachricht geschickt. Die Vermieterin hat später gesagt, das hat den Ausschlag gegeben.', 'Geduld braucht man trotzdem: Es war unsere elfte Besichtigung.']],
+  ['Kauf', 'Altbau gekauft: Was das Gutachten alles gefunden hat', 'Hamburg', 'Jonas W.', ['Vor dem Kauf haben wir einen Sachverständigen mitgenommen. Er hat Feuchtigkeit im Keller und eine alte Elektrik entdeckt, beides stand nicht im Exposé.', 'Mit dem Gutachten konnten wir den Preis nachverhandeln. Die Kosten für den Sachverständigen haben sich mehrfach gelohnt.', 'Würde ich bei jedem Altbau wieder so machen.']],
+  ['Vermietung', 'Mieterwechsel ohne Leerstand: unser Ablauf', 'Berlin', 'Sofia B.', ['Sobald die Kündigung kam, haben wir mit den Vormietern einen Plan für die Besichtigungen gemacht. Das hat allen Stress erspart.', 'Wir haben die Wohnung in der Zwischenzeit kleinere Mängel beheben lassen, dadurch konnten wir sie in gutem Zustand übergeben.', 'Am Ende gab es keinen einzigen Tag Leerstand.']]
+];
+const ART = [
+  ['Nebenkostenabrechnung prüfen', 'Worauf Mieter und Vermieter achten sollten.', ['Die Abrechnung muss nachvollziehbar sein: Gesamtkosten, Verteilerschlüssel, dein Anteil und die Vorauszahlungen sollten klar erkennbar sein.', 'Vermieter haben für die Abrechnung zwölf Monate nach Ende des Abrechnungszeitraums Zeit. Mieter können Einwände innerhalb von zwölf Monaten nach Erhalt erheben.', 'Unsicher? Stell deine Frage im Kiez. Die geprüften Experten helfen weiter.']],
+  ['Checkliste Besichtigung', 'Die wichtigsten Punkte für den ersten Termin.', ['Achte auf Feuchtigkeit, Fenster, Heizung und den Zustand von Bad und Küche. Frag nach den letzten Renovierungen.', 'Bei Eigentumswohnungen gehören die Protokolle der Eigentümerversammlungen und der Wirtschaftsplan dazu.', 'Mach Fotos und notiere offene Fragen direkt nach dem Termin.']],
+  ['Verkaufen ohne Makler', 'Wie der Privatverkauf gelingt.', ['Ein realistischer Preis ist der wichtigste Schritt. Eine unabhängige Bewertung schützt vor zu hohen oder zu niedrigen Angeboten.', 'Gute Fotos, ein vollständiges Exposé und ein Energieausweis sind Pflicht für erfolgreiche Anfragen.', 'Die FAIRkaufswerkstatt begleitet Verkäufer Schritt für Schritt, ohne Maklerprovision.']],
+  ['Der richtige Mieter', 'Fair und sorgfältig auswählen.', ['Lege vorher fest, welche Unterlagen du brauchst, und frage alle Bewerber gleich. Das ist fair und schützt vor Diskriminierungsvorwürfen.', 'Persönliche Gespräche sagen oft mehr als jede Unterlage.', 'Halte die Absprachen schriftlich fest.']]
+];
+const GREST = [['Baden-Württemberg', 5.0], ['Bayern', 3.5], ['Berlin', 6.0], ['Brandenburg', 6.5], ['Bremen', 5.5], ['Hamburg', 5.5], ['Hessen', 6.0], ['Mecklenburg-Vorpommern', 6.0], ['Niedersachsen', 5.0], ['Nordrhein-Westfalen', 6.5], ['Rheinland-Pfalz', 5.0], ['Saarland', 6.5], ['Sachsen', 5.5], ['Sachsen-Anhalt', 5.0], ['Schleswig-Holstein', 6.5], ['Thüringen', 5.0]];
+
+const F = [['Nieder-Eschbach', ['60437'], 0, 7], ['Nieder-Erlenbach', ['60437'], 0, 8], ['Kalbach-Riedberg', ['60437', '60438'], 1, 5], ['Bonames', ['60437'], 1, 6], ['Harheim', ['60437'], 1, 7], ['Berkersheim', ['60435'], 1, 8], ['Praunheim', ['60488'], 2, 3], ['Niederursel', ['60439'], 2, 4], ['Heddernheim', ['60439'], 2, 5], ['Eschersheim', ['60433'], 2, 6], ['Frankfurter Berg', ['60433'], 2, 7], ['Preungesheim', ['60435'], 2, 8], ['Hausen', ['60488'], 3, 3], ['Ginnheim', ['60431'], 3, 4], ['Dornbusch', ['60320'], 3, 5], ['Eckenheim', ['60435'], 3, 6], ['Bergen-Enkheim', ['60388'], 3, 10], ['Bockenheim', ['60486', '60487'], 4, 4], ['Westend-Nord', ['60323'], 4, 5], ['Nordend-West', ['60318', '60322'], 4, 6], ['Nordend-Ost', ['60316'], 4, 7], ['Bornheim', ['60385'], 4, 8], ['Seckbach', ['60389'], 4, 9], ['Unterliederbach', ['65929'], 5, 1], ['Sossenheim', ['65936'], 5, 2], ['Rödelheim', ['60489'], 5, 3], ['Gallus', ['60326'], 5, 4], ['Westend-Süd', ['60325'], 5, 5], ['Innenstadt', ['60313'], 5, 6], ['Ostend', ['60314'], 5, 7], ['Riederwald', ['60386'], 5, 8], ['Fechenheim', ['60386'], 5, 9], ['Zeilsheim', ['65931'], 6, 0], ['Höchst', ['65929'], 6, 1], ['Nied', ['65934'], 6, 2], ['Griesheim', ['65933'], 6, 3], ['Gutleutviertel', ['60327'], 6, 4], ['Bahnhofsviertel', ['60329'], 6, 5], ['Altstadt', ['60311'], 6, 6], ['Sindlingen', ['65931'], 7, 0], ['Schwanheim', ['60529'], 7, 3], ['Niederrad', ['60528'], 7, 5], ['Sachsenhausen-Nord', ['60594', '60596'], 7, 6], ['Oberrad', ['60599'], 7, 7], ['Sachsenhausen-Süd', ['60598', '60599'], 8, 6], ['Flughafen', ['60547', '60549'], 9, 3]];
+const FGEO = { 'Altstadt': [8.684, 50.110], 'Innenstadt': [8.690, 50.116], 'Bahnhofsviertel': [8.668, 50.108], 'Westend-Süd': [8.660, 50.117], 'Westend-Nord': [8.665, 50.127], 'Nordend-West': [8.683, 50.127], 'Nordend-Ost': [8.698, 50.125], 'Ostend': [8.712, 50.113], 'Bornheim': [8.712, 50.130], 'Gutleutviertel': [8.655, 50.103], 'Gallus': [8.635, 50.105], 'Bockenheim': [8.640, 50.122], 'Sachsenhausen-Nord': [8.685, 50.100], 'Sachsenhausen-Süd': [8.680, 50.085], 'Flughafen': [8.565, 50.040], 'Oberrad': [8.725, 50.097], 'Niederrad': [8.635, 50.083], 'Schwanheim': [8.580, 50.085], 'Griesheim': [8.600, 50.095], 'Rödelheim': [8.605, 50.125], 'Hausen': [8.620, 50.135], 'Praunheim': [8.620, 50.148], 'Heddernheim': [8.640, 50.157], 'Niederursel': [8.618, 50.165], 'Ginnheim': [8.650, 50.143], 'Dornbusch': [8.672, 50.140], 'Eschersheim': [8.660, 50.155], 'Eckenheim': [8.690, 50.150], 'Preungesheim': [8.700, 50.160], 'Bonames': [8.665, 50.180], 'Berkersheim': [8.700, 50.177], 'Riederwald': [8.733, 50.123], 'Seckbach': [8.738, 50.138], 'Fechenheim': [8.760, 50.120], 'Höchst': [8.545, 50.100], 'Nied': [8.575, 50.100], 'Sindlingen': [8.515, 50.082], 'Zeilsheim': [8.505, 50.093], 'Unterliederbach': [8.530, 50.110], 'Sossenheim': [8.565, 50.120], 'Nieder-Erlenbach': [8.710, 50.208], 'Kalbach-Riedberg': [8.640, 50.180], 'Harheim': [8.690, 50.195], 'Nieder-Eschbach': [8.665, 50.200], 'Bergen-Enkheim': [8.765, 50.150], 'Frankfurter Berg': [8.678, 50.168] };
+const FBIG = ['Bornheim', 'Nordend-West', 'Nordend-Ost', 'Sachsenhausen-Nord', 'Sachsenhausen-Süd', 'Bockenheim', 'Westend-Süd', 'Ostend', 'Gallus', 'Innenstadt', 'Höchst'];
+const FIDX = {}; F.forEach((f, i) => { FIDX[f[0]] = i; });
+const FPLZ = {}; F.forEach((f) => f[1].forEach((z) => { (FPLZ[z] = FPLZ[z] || []).push(f[0]); }));
+const ffmLookup = (v) => { if (FPLZ[v]) return FPLZ[v]; const x = +v; if (!((x >= 60306 && x <= 60599) || (x >= 65926 && x <= 65936))) return null; let best = null, d = 1e9; Object.keys(FPLZ).forEach((z) => { const dz = Math.abs(+z - x); if (dz < d) { d = dz; best = z; } }); return best ? FPLZ[best] : null; };
+const app = document.getElementById('app'), dlg = document.getElementById('dlg');
+const DEF = { fsort: 'top', fcat: 'alle', fv: {}, av: {}, fans: {}, fposts: [], marks: {}, shown: {}, rsvp: {}, kbh: {}, nlike: {}, dm: {}, dmc: null, dmRead: false, calM: 0, calD: null, calF: 'alle', kbq: '', kbc: 'alle', newsFollow: false, fpost: null, art: null, zoom: 1, cx: 50, cy: 50, viertel: 'Bornheim', choices: null, info: '', sel: '60', layer: 'disk', role: 'alle', mapLayer: 'akt', mine: '', err: '', joined: {}, votes: {}, asked: {}, interest: {}, same: {}, street: {}, follow: {}, cmp: '', subs: {}, moving: {}, posts: {}, projX: {}, answers: {}, helpful: {}, thread: null, fLayer: 'alle', expCat: 'Alle', article: null, calc: { price: 400000, land: 6, notar: 2.0, makler: 0 } };
+let S = Object.assign({}, DEF);
+try { const s = JSON.parse(localStorage.getItem('roofmates-v1') || 'null'); if (s) S = Object.assign({}, DEF, s); } catch (e) {}
+const save = () => { try { localStorage.setItem('roofmates-v1', JSON.stringify(S)); } catch (e) {} };
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const de = (x) => Math.round(x).toLocaleString('de-DE');
+const eur = (x) => de(x) + ' €';
+const fmt1 = (x) => x.toFixed(1).replace('.', ',');
+const nOf = (p) => parseInt(p, 10);
+const isBig = (p) => BIG.indexOf(p) >= 0;
+const reg = (p) => R.find((r) => r[0] === p) || R[0];
+const isV = (k) => String(k).indexOf('~') > 0;
+const vName = (k) => String(k).split('~')[1];
+const seedOf = (k) => isV(k) ? 107 + (FIDX[vName(k)] || 0) * 7 : nOf(k);
+const bigOf = (k) => isV(k) ? FBIG.indexOf(vName(k)) >= 0 : isBig(k);
+const nameOf = (k) => isV(k) ? vName(k) : reg(k)[1];
+const curK = () => S.viertel ? S.sel + '~' + S.viertel : S.sel;
+const plzOf = (name) => F[FIDX[name]] ? F[FIDX[name]][1].join(', ') : '';
+const count = (k, l) => Math.max(1, Math.round((((seedOf(k) * 17 + KEY[l] * 13) % 29) + (bigOf(k) ? 24 : 0) + 4) * MUL[l] * (isV(k) ? 0.6 : 1)));
+const pos = (lon, lat) => ({ x: (lon - 5.6) / 9.7 * 100, y: (55.2 - lat) / 8.1 * 100 });
+const membOf = (k) => isV(k) ? 40 + (seedOf(k) * 53) % 380 + (bigOf(k) ? 600 : 0) : 140 + (nOf(k) * 53) % 760 + (isBig(k) ? 1800 : 0);
+const steckVals = (k) => [0, 1, 2, 3, 4, 5].map((i) => 2.4 + ((seedOf(k) * (i + 3) * 7) % 26) / 10);
+const seekOf = (k) => { const s = seedOf(k), b = bigOf(k); return isV(k) ? [4 + (s * 7) % 20 + (b ? 40 : 0), 10 + (s * 19) % 40 + (b ? 120 : 0), 1 + (s * 5) % 6 + (b ? 8 : 0)] : [12 + (s * 7) % 60 + (b ? 140 : 0), 30 + (s * 19) % 120 + (b ? 380 : 0), 3 + (s * 5) % 18 + (b ? 25 : 0)]; };
+const postsOf = (p) => ['disk', 'ges', 'erf', 'tre'].reduce((a, l) => a + count(p, l), 0) + (S.posts[p] || []).length;
+const projOf = (p) => { const n = seedOf(p); const k = isV(p) ? Math.min(3, Math.max(0, (n * 7) % 5 - 2) + (bigOf(p) ? 1 : 0)) : Math.min(4, Math.max(0, (n * 7) % 6 - 3) + (isBig(p) ? 2 : 0)); const out = []; for (let j = 0; j < k; j++) { const pj = PJ[(n + j * 2) % PJ.length]; out.push({ id: 'b:' + p + ':' + j, title: pj[0], desc: pj[1], status: pj[2], when: pj[3], posts: 5 + ((n + j * 11) * 7) % 40 }); } return out.concat((S.projX[p] || []).map((x, k) => Object.assign({ id: 'bx:' + p + ':' + k, posts: 0 }, x))); };
+const expertsOf = (p, role) => { const n = seedOf(p); const idx = role === 'Käufer' ? [2, (n + 1) % 6 === 2 ? 1 : (n + 1) % 6, (n + 3) % 6 === 2 ? 4 : (n + 3) % 6] : [n % 6, (n + 2) % 6, (n + 4) % 6]; return idx.map((i) => EX[i]); };
+const ini = (name) => name.replace(/\./g, '').split(' ').map((x) => x[0]).join('');
+const star = '<svg width="11" height="11" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z" fill="#5E3A87"/></svg>';
+const check = '<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.5" fill="#236E6D"/><path d="M4.5 8.2 7 10.6l4.6-5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const kennerB = '<span class="badge b-kenner">' + star + 'Kiez-Kenner</span>';
+const neuB = '<span class="badge b-neu">Neu im Kiez</span>';
+const geprueft = '<div class="badge b-ok" style="padding:0;margin-top:3px">' + check + 'Geprüft von der FAIRkaufswerkstatt</div>';
+
+function threadsOf(p, layer) {
+  const n = seedOf(p), c = nameOf(p);
+  const own = (S.posts[p] || []).map((x, k) => Object.assign({ id: 'u:' + p + ':' + k, p, author: 'Du', kenner: false, base: 0, replies: (S.answers['u:' + p + ':' + k] || []).length }, x)).filter((x) => x.layer === layer).reverse();
+  const tpl = T[layer].map((t, i) => ({ id: 't:' + p + ':' + layer + ':' + i, p, layer, role: t[0], title: t[1].replace('{c}', c), replies: t[2] + (n % 7), time: t[3], author: AUTH[(n + i * 3) % 7], kenner: (n + i) % 3 === 0, neu: (n + i) % 3 !== 0 && (n + i) % 5 === 1, base: 4 + ((n + i * 7) * 13) % 38 }));
+  return own.concat(tpl);
+}
+function threadById(id) {
+  const a = id.split(':');
+  if (a[0] === 't') return threadsOf(a[1], a[2]).find((t) => t.id === id);
+  if (a[0] === 'u') { const x = (S.posts[a[1]] || [])[+a[2]]; return x && Object.assign({ id, p: a[1], author: 'Du', base: 0 }, x); }
+  if (a[0] === 'b' || a[0] === 'bx') { const pj = projOf(a[1]).find((x) => x.id === id); return pj && { id, p: a[1], layer: 'bau', role: 'Alle', title: pj.title, body: pj.desc + ' · ' + pj.status + ', ' + pj.when + '.', author: a[0] === 'bx' ? 'Du' : AUTH[(seedOf(a[1]) + 2) % 7], kenner: a[0] === 'b', time: a[0] === 'bx' ? 'gerade eben' : 'vor 1 Woche', base: 8 + seedOf(a[1]) % 20, status: pj.status }; }
+  if (a[0] === 'e') { const e = EXP[+a[1]]; return { id, p: null, layer: 'exp', role: e[0], title: e[1], paras: e[4], author: e[3], kenner: true, time: 'vor 2 Wochen', region: e[2], base: 30 + (+a[1]) * 7 }; }
+  return null;
+}
+
+/* ---------- views ---------- */
+function vHeader(view) {
+  const L = [['forum', 'Forum'], ['kiezkarte', 'Kiezkarte'], ['erfahrungen', 'Erfahrungen'], ['ratgeber', 'Ratgeber'], ['rechner', 'Rechner']];
+  return '<header class="top"><div class="wrap"><a class="logo" href="#kiezkarte" aria-label="roofmates Startseite"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="2" width="26" height="26" rx="7" fill="#4A6FA5"/><path d="M8 16 15 9.5 22 16M10.5 14v7.5h9V14" fill="none" stroke="#B9A6D3" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b style="letter-spacing:-.01em">roof<span style="font-weight:500">mates</span></b></a><nav class="main" aria-label="Hauptnavigation">' + L.map((l) => '<a href="#' + l[0] + '" class="' + (view === l[0] || (view === 'beitrag' && l[0] === 'kiezkarte') ? 'on' : '') + '">' + l[1] + '</a>').join('') + '</nav><button class="btn" data-act="login">Anmelden</button></div></header>';
+}
+function vFooter() {
+  return '<footer><div class="wrap"><span><b style="color:var(--ink);letter-spacing:.04em">roofmates</b> · Prototyp mit Beispieldaten: Namen, Zahlen und Beiträge sind erfunden.</span><span>Experten geprüft von der <a href="https://www.fairkaufswerkstatt.de/">FAIRkaufswerkstatt</a></span></div></footer>';
+}
+function vKiez() {
+  const sel = S.sel, r = reg(sel), K = curK(), city = nameOf(K), n = seedOf(K), big = bigOf(K), layer = S.layer, mapBau = S.mapLayer === 'bau';
+  const sp = S.viertel && FGEO[S.viertel] ? pos(FGEO[S.viertel][0], FGEO[S.viertel][1]) : pos(r[2], r[3]);
+  const Z = S.zoom || 1, zf = 1 + 0.22 * Math.log2(Z);
+  const dots = R.map((x) => { const c = count(x[0], layer); const p = pos(x[2], x[3]); const on = x[0] === sel; const sz = mapBau && !on ? 7 : Math.round((8 + Math.min(c, 56) / 56 * 18) * zf); const bg = on ? '#B9A6D3' : (mapBau ? 'rgba(255,255,255,.3)' : 'rgba(255,255,255,.82)'); return '<button class="dot" data-act="sel" data-p="' + x[0] + '" aria-label="PLZ ' + x[0] + ', ' + esc(x[1]) + ', ' + c + ' Beiträge" aria-pressed="' + on + '" style="left:' + p.x.toFixed(2) + '%;top:' + p.y.toFixed(2) + '%;z-index:' + (on ? 5 : isBig(x[0]) ? 2 : 1) + (Z >= 8 && x[0] === '60' ? ';opacity:.25' : '') + '"><span class="' + (on && !(Z >= 8 && x[0] === '60') ? 'pulse' : '') + '" style="width:' + sz + 'px;height:' + sz + 'px;background:' + bg + '"></span></button>'; }).join('');
+  const pins = mapBau ? R.filter((x) => projOf(x[0]).length).map((x) => { const p = pos(x[2], x[3]); const k = projOf(x[0]).length; const on = x[0] === sel; return '<button class="pin" data-act="sel" data-p="' + x[0] + '" aria-label="PLZ ' + x[0] + ', ' + esc(x[1]) + ', ' + k + ' Bauprojekte" style="left:' + p.x.toFixed(2) + '%;top:' + p.y.toFixed(2) + '%;background:' + (on ? '#B9A6D3;color:#182848' : '#236E6D;color:#fff') + '">' + k + '</button>'; }).join('') : '';
+  const labels = (Z >= 4 ? R.map((x) => [x[0], x[1], x[2], x[3]]) : Z >= 2 ? R.filter((x) => isBig(x[0])).map((x) => [x[0], x[1], x[2], x[3]]) : [['20', 'Hamburg', 10.0, 53.55], ['10', 'Berlin', 13.4, 52.52], ['50', 'Köln', 6.95, 50.93], ['60', 'Frankfurt', 8.68, 50.11], ['80', 'München', 11.58, 48.14], ['04', 'Leipzig', 12.4, 51.35]]).filter((c) => c[0] !== sel && !(Z >= 8 && c[0] === '60')).map((c) => { const p = pos(c[2], c[3]); return '<span class="mlabel" aria-hidden="true" style="left:' + p.x.toFixed(2) + '%;top:' + p.y.toFixed(2) + '%">' + c[1] + '</span>'; }).join('');
+  const vdots = Z >= 8 ? F.map((f) => { const g = FGEO[f[0]]; if (!g) return ''; const p = pos(g[0], g[1]); const on = S.viertel === f[0]; const c = count('60~' + f[0], layer); const vs = Math.round((6 + Math.min(c, 30) / 30 * 8) * (Z >= 16 ? 1.5 : 1)); return '<button class="dot vd" data-act="viertel" data-v="' + esc(f[0]) + '" aria-label="' + esc(f[0]) + ', Frankfurt, PLZ ' + f[1].join(' und ') + '" aria-pressed="' + on + '" style="left:' + p.x.toFixed(3) + '%;top:' + p.y.toFixed(3) + '%;z-index:' + (on ? 6 : 3) + '"><span class="' + (on ? 'pulse' : '') + '" style="width:' + vs + 'px;height:' + vs + 'px;background:' + (on ? '#B9A6D3' : '#93A9CC') + ';border:1.5px solid #fff"></span></button>' + (Z >= 16 && !on ? '<span class="mlabel" aria-hidden="true" style="left:' + p.x.toFixed(3) + '%;top:' + p.y.toFixed(3) + '%;font-size:11px;transform:translate(10px,-50%);z-index:4">' + esc(f[0]) + '</span>' : ''); }).join('') : '';
+  const cxx = Math.min(Math.max(S.cx, 50 / Z), 100 - 50 / Z), cyy = Math.min(Math.max(S.cy, 50 / Z), 100 - 50 / Z);
+  const layerStyle = 'width:' + (Z * 100) + '%;height:' + (Z * 100) + '%;left:' + (50 - cxx * Z).toFixed(3) + '%;top:' + (50 - cyy * Z).toFixed(3) + '%';
+  const zoomCtl = '<div class="zoomctl"><button data-act="zoom" data-d="1" aria-label="Hineinzoomen"' + (Z >= 32 ? ' disabled' : '') + '>+</button><button data-act="zoom" data-d="-1" aria-label="Herauszoomen"' + (Z <= 1 ? ' disabled' : '') + '>−</button><button data-act="zoomreset" aria-label="Ganz Deutschland zeigen" style="font-size:12px">DE</button></div><div class="zoomlvl">' + (Z >= 16 ? 'Stadtteile mit Namen · ' + Z + '×' : Z >= 8 ? 'Stadtteile sichtbar · 8×' : Z >= 4 ? 'Alle Regionen beschriftet · 4×' : 'Zoom ' + Z + '×') + '</div>';
+  const it = S.interest[K] || {}, sk = seekOf(K);
+  const seek = [['kauf', sk[0], 'überlegen, hier zu kaufen', 'Ich überlege auch'], ['miete', sk[1], 'suchen hier eine Mietwohnung', 'Ich suche auch'], ['verkauf', sk[2], 'überlegen, hier zu verkaufen', 'Ich überlege auch']].map((s) => { const on = !!it[s[0]]; return '<div class="seek"><div class="num">' + de(s[1] + (on ? 1 : 0)) + '</div><div style="font-size:13px;color:#DDE3EC;margin-top:4px">' + s[2] + '</div><button class="togg" data-act="seek" data-k="' + s[0] + '" aria-pressed="' + on + '" style="margin-top:8px;' + (on ? 'background:#B9A6D3;color:#182848;border:1.5px solid #B9A6D3' : 'background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.6)') + '">' + (on ? 'Du bist dabei ✓' : s[3]) + '</button></div>'; }).join('');
+  const mapCol = '<section class="mapcol" aria-label="Karte"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center"><span class="disp" style="font-weight:600;font-size:18px">' + (mapBau ? 'Bauprojekte' : LN[layer]) + ' nach PLZ-Region</span><div style="display:flex;gap:6px">' + [['akt', 'Aktivität'], ['bau', 'Bauprojekte']].map((m) => { const on = (S.mapLayer || 'akt') === m[0]; return '<button class="togg" data-act="maplayer" data-k="' + m[0] + '" aria-pressed="' + on + '" style="' + (on ? 'background:#fff;color:#182848;border:1.5px solid #fff' : 'background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.5)') + '">' + m[1] + '</button>'; }).join('') + '</div></div><div class="map" id="mapVp">' + zoomCtl + '<div class="layer" id="mapLayer" style="' + layerStyle + '">' + labels + dots + pins + vdots + '<span class="callout" style="z-index:7;left:' + sp.x.toFixed(2) + '%;top:' + sp.y.toFixed(2) + '%;transform:' + (sp.x > 50 ? 'translate(calc(-100% - 16px),-50%)' : 'translate(16px,-50%)') + '">' + (S.viertel ? 'PLZ ' + esc(S.mine && (ffmLookup(S.mine) || []).indexOf(S.viertel) >= 0 ? S.mine : F[FIDX[S.viertel]][1][0]) + ' · ' + esc(S.viertel) : 'PLZ ' + sel + '… · ' + esc(city)) + '</span></div></div><p style="margin:8px 0 0;font-size:13px;color:#C5CEDD">Mit + und − zoomen, mit gedrückter Maus oder dem Finger verschieben. Ab 8× siehst du die Frankfurter Stadtteile, ab 16× mit Namen.</p>' + (sel === '60' ? vTiles(layer) : '') + '<div style="margin-top:14px;background:rgba(255,255,255,.08);border-radius:14px;padding:14px"><div style="font-weight:600;font-size:16px">Wer sucht in ' + esc(city) + '?</div><div style="font-size:13px;color:#C5CEDD;margin-top:2px">Anonym gezählt: nur Summen, keine Profile, keine Kontaktaufnahme.</div><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px">' + seek + '</div></div></section>';
+
+  const joined = !!S.joined[K], sub = S.subs[K], subOn = !!sub, moving = !!S.moving[K];
+  const subOpts = subOn ? '<div style="margin-top:14px;background:var(--off);border-radius:12px;padding:12px 14px"><div style="font-size:14px;font-weight:600">Benachrichtige mich bei:</div><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">' + [['posts', 'Neue Beiträge'], ['answers', 'Antworten auf meine Fragen'], ['meet', 'Neue Treffen'], ['bau', 'Neue Bauprojekte']].map((o) => '<button class="chip ' + (sub[o[0]] ? 'on' : '') + '" data-act="subopt" data-k="' + o[0] + '" aria-pressed="' + !!sub[o[0]] + '">' + o[1] + '</button>').join('') + '</div></div>' : '';
+  const movers = 6 + (n * 17) % 40 + (big ? 60 : 0) + (moving ? 1 : 0);
+  const moveBox = moving ? '<div style="margin-top:12px;background:var(--petl);border-radius:12px;padding:14px 16px"><div style="font-weight:600;font-size:15px;color:#1B5756">Willkommen in deinem Zielkiez!</div><div style="font-size:14px;margin-top:3px">Stell deine Fragen direkt an Leute, die hier wohnen. Deine Beiträge bekommen das Abzeichen „Neu im Kiez“.</div><button class="btn pe sm" style="margin-top:10px;min-height:40px" data-act="compose" data-l="disk" data-pre="local">Frage an Einheimische stellen</button></div>' : '';
+  const roles = [['alle', 'Alle'], ['Mieter', 'Mieter'], ['Vermieter', 'Vermieter'], ['Käufer', 'Käufer'], ['Verkäufer', 'Verkäufer']];
+  const ths = threadsOf(K, layer).filter((t) => S.role === 'alle' || t.role === S.role || t.role === 'Alle');
+  const thread = (t) => { const on = !!S.same[t.id]; return '<div class="thread"><span class="badge" style="flex:none;' + BADGE[t.role] + '">' + t.role + '</span><div style="flex:1;min-width:0"><button class="t" data-act="open" data-id="' + t.id + '">' + esc(t.title) + '</button><div class="meta"><span>von <b style="color:var(--ink)">' + esc(t.author) + '</b></span>' + (t.kenner ? kennerB : '') + (t.neu ? neuB : '') + '<span>· ' + (layer === 'tre' ? '' : t.replies + ' Antworten · ') + esc(t.time) + '</span></div><button class="same ' + (on ? 'on' : '') + '" data-act="same" data-id="' + t.id + '" aria-pressed="' + on + '">' + SAME[layer][on ? 1 : 0] + ' · ' + (t.base + (on ? 1 : 0)) + '</button></div></div>'; };
+  const region = '<div class="card"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center"><div><div class="small" style="font-weight:500">' + (S.viertel ? 'Frankfurt am Main · PLZ ' + esc(plzOf(S.viertel)) : 'PLZ-Region ' + sel) + (S.mine ? ' · deine PLZ ' + esc(S.mine) : '') + '</div><h2 style="margin:2px 0 0;font-weight:800;font-size:30px;line-height:1.1">' + esc(city) + '</h2><div style="margin-top:6px;font-size:14px;color:var(--mute)">' + de(membOf(K) + (joined ? 1 : 0)) + ' Mitglieder · ' + (3 + (n * 13) % 40 + (big ? 60 : 0)) + ' gerade online</div>' + (S.viertel ? '<button class="back" style="min-height:36px;padding:4px 0" data-act="viertel" data-v="">Ganz Frankfurt anzeigen →</button>' : (sel === '60' ? '<div class="small" style="margin-top:6px">Wähle dein Viertel auf der Stadtteilkarte oder gib deine PLZ ein.</div>' : '')) + '</div><div style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn ' + (subOn ? '' : 'gh') + '" data-act="sub" aria-pressed="' + subOn + '"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>' + (subOn ? 'Abonniert' : 'Abonnieren') + '</button><button class="btn ' + (joined ? 'pe' : 'la') + '" data-act="join" aria-pressed="' + joined + '">' + (joined ? 'Beigetreten ✓' : 'Kiez beitreten') + '</button></div></div>' + subOpts + '<div style="display:flex;flex-wrap:wrap;gap:8px 12px;margin-top:14px;align-items:center"><button class="chip" data-act="move" aria-pressed="' + moving + '" style="font-weight:600;' + (moving ? 'background:#236E6D;color:#fff;border-color:#236E6D' : 'color:#236E6D;border-color:#236E6D') + '">' + (moving ? 'Dein Zielkiez ✓' : 'Ich ziehe bald hierher') + '</button><span style="font-size:14px;color:var(--mute)">' + movers + ' Mitglieder ziehen bald nach ' + esc(city) + '</span></div>' + moveBox + '<div class="tabs" role="tablist" aria-label="Bereich">' + Object.keys(LN).map((k) => '<button role="tab" class="' + (k === layer ? 'on' : '') + '" aria-selected="' + (k === layer) + '" data-act="layer" data-k="' + k + '">' + LN[k] + ' <span class="c">' + (count(K, k) + (S.posts[K] || []).filter((x) => x.layer === k).length) + '</span></button>').join('') + '</div>' + helpBox(layer) + '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px" aria-label="Nach Rolle filtern">' + roles.map((x) => '<button class="chip ' + (S.role === x[0] ? 'on' : '') + '" data-act="role" data-k="' + x[0] + '" aria-pressed="' + (S.role === x[0]) + '">' + x[1] + '</button>').join('') + '</div><div style="margin-top:6px">' + (ths.length ? ths.map(thread).join('') : '<p style="margin:14px 0;color:var(--mute)">Hier ist noch nichts los. Starte den ersten Beitrag für ' + esc(city) + '.</p>') + '</div><button class="btn out" style="margin-top:14px" data-act="compose" data-l="' + layer + '">Beitrag in ' + esc(city) + ' schreiben</button></div>';
+
+  const pr = projOf(K);
+  const projects = '<div class="card"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center"><h3>Bauprojekte in ' + esc(city) + '</h3><button class="btn out sm" style="min-height:40px" data-act="addproj">Projekt melden</button></div><p class="sub">Von Mitgliedern gemeldet, jedes Projekt mit eigener Diskussion. Unter „Bauprojekte“ auf der Karte siehst du alle Pins.</p>' + (pr.length ? pr.map((p) => { const fol = !!S.follow[p.id]; return '<div style="display:flex;gap:14px;padding:14px 0;border-top:1px solid var(--line2);align-items:flex-start"><span aria-hidden="true" style="flex:none;width:36px;height:36px;border-radius:9px 9px 9px 3px;background:#236E6D;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V8l6-4v17M10 21h10V11l-6-3"/><path d="M14 13h2M14 17h2M6.5 11h1M6.5 15h1"/></svg></span><div style="flex:1;min-width:0"><div style="display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center"><span style="font-size:16px;font-weight:600">' + esc(p.title) + '</span><span class="badge" style="' + (p.status === 'Im Bau' ? 'background:#DCEDEC;color:#1B5756' : 'background:#EEE7F6;color:#5E3A87') + '">' + esc(p.status) + '</span></div><div style="font-size:14px;color:var(--mute);margin-top:3px">' + esc(p.desc) + ' · ' + esc(p.when) + '</div><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"><button class="btn out sm" data-act="open" data-id="' + p.id + '">Zur Diskussion · ' + (p.posts + (S.answers[p.id] || []).length) + ' Beiträge</button><button class="btn sm ' + (fol ? 'la' : 'gh') + '" data-act="follow" data-id="' + p.id + '" aria-pressed="' + fol + '">' + (fol ? 'Du folgst ✓' : 'Folgen') + '</button></div></div></div>'; }).join('') : '<p style="margin:12px 0 0;color:var(--mute)">Für ' + esc(city) + ' wurde noch kein Bauprojekt gemeldet. Weißt du von einem?</p>') + '</div>';
+
+  const sv = steckVals(K);
+  const claims = [n % 6, (n + 2) % 6, (n + 4) % 6].map((i) => { const key = K + i; const v = S.street[key]; const y = 10 + (n * (i + 2) * 13) % 40 + (v === 'y' ? 1 : 0), no = 3 + (n * (i + 5) * 7) % 15 + (v === 'n' ? 1 : 0); return '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:10px 0;border-bottom:1px solid #F1F2F5"><span style="flex:1 1 220px">' + CL[i][sv[i] >= 3.5 ? 0 : 1] + '</span><div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">' + (v ? '<span class="small" style="margin-right:4px">' + Math.round(y / (y + no) * 100) + ' % stimmen zu</span>' : '') + '<button class="btn sm" data-act="street" data-k="' + key + '" data-v="y" aria-pressed="' + (v === 'y') + '" style="' + (v === 'y' ? 'background:#236E6D;border-color:#236E6D' : 'background:#fff;color:#182848;border-color:#C8CCD6') + '">Stimmt</button><button class="btn sm" data-act="street" data-k="' + key + '" data-v="n" aria-pressed="' + (v === 'n') + '" style="' + (v === 'n' ? 'background:#B3261E;border-color:#B3261E' : 'background:#fff;color:#182848;border-color:#C8CCD6') + '">Stimmt nicht</button></div></div>'; }).join('');
+  const steck = '<div class="card"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center"><h3>Kiez-Steckbrief ' + esc(city) + '</h3><button class="btn out sm" style="min-height:40px" data-act="toast" data-msg="Danke! Deine Bewertung fließt in den Steckbrief ein.">Steckbrief ergänzen</button></div><p class="sub">So bewerten Mitglieder ihre Gegend, von 1 (schlecht) bis 5 (sehr gut). Bewertet von ' + (20 + (n * 11) % 90 + (big ? 200 : 0)) + ' Mitgliedern.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 24px">' + SL.map((l, i) => '<div><div style="display:flex;justify-content:space-between;font-size:14px"><span style="font-weight:500">' + l + '</span><b>' + fmt1(sv[i]) + '</b></div><div class="bar" style="margin-top:5px"><i style="width:' + Math.round(sv[i] / 5 * 100) + '%;background:#4A6FA5"></i></div></div>').join('') + '</div><div style="margin-top:18px;border-top:1px solid var(--line2);padding-top:14px"><div style="font-weight:600">Stimmt das für deine Straße?</div><div class="small" style="margin-top:2px">Ein Klick genügt. So bleibt der Steckbrief aktuell.</div>' + claims + '</div></div>';
+
+  const cmp = S.cmp && S.cmp !== K ? S.cmp : (K === '10' ? '20' : '10'), cmpName = nameOf(cmp);
+  const sA = sv, sB = steckVals(cmp), kA = sk, kB = seekOf(cmp);
+  const nums = [['Mitglieder', de(membOf(K)), de(membOf(cmp))], ['Beiträge diesen Monat', de(postsOf(K)), de(postsOf(cmp))], ['Überlegen, hier zu kaufen', de(kA[0]), de(kB[0])], ['Suchen eine Mietwohnung', de(kA[1]), de(kB[1])], ['Gemeldete Bauprojekte', projOf(K).length, projOf(cmp).length]];
+  const compare = '<div class="card"><h3>Kiez-Vergleich</h3><p class="sub">Zwei Regionen nebeneinander, z. B. vor einem Umzug oder Kauf.</p><label class="field" style="flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px 10px;font-size:15px">' + esc(city) + ' vergleichen mit <select id="cmpSel" style="min-height:44px;padding:0 12px">' + (sel === '60' ? '<optgroup label="Frankfurter Stadtteile">' + F.filter((f) => '60~' + f[0] !== K).map((f) => '<option value="60~' + esc(f[0]) + '"' + ('60~' + f[0] === cmp ? ' selected' : '') + '>' + esc(f[0]) + '</option>').join('') + '</optgroup><optgroup label="Regionen">' : '') + R.filter((x) => x[0] !== K).map((x) => '<option value="' + x[0] + '"' + (x[0] === cmp ? ' selected' : '') + '>' + x[0] + ' · ' + esc(x[1]) + '</option>').join('') + (sel === '60' ? '</optgroup>' : '') + '</select></label><div class="cmp"><div style="border:0"></div><div style="border:0;font-weight:700;color:#4A6FA5">' + esc(city) + '</div><div style="border:0;font-weight:700;color:#5E3A87">' + esc(cmpName) + '</div>' + nums.map((r) => '<div style="color:var(--mute)">' + r[0] + '</div><div style="font-weight:600">' + r[1] + '</div><div style="font-weight:600">' + r[2] + '</div>').join('') + '<div style="grid-column:1 / -1;font-weight:600;padding-top:14px">Bewertung im Kiez-Steckbrief</div>' + SL.map((l, i) => '<div style="color:var(--mute);border:0">' + l + '</div><div style="border:0;display:flex;align-items:center;gap:8px;padding-right:12px"><b style="width:28px;flex:none">' + fmt1(sA[i]) + '</b><span class="bar" style="flex:1;height:7px"><i style="width:' + Math.round(sA[i] / 5 * 100) + '%;background:' + (sA[i] >= sB[i] ? '#4A6FA5' : '#A7B9D3') + '"></i></span></div><div style="border:0;display:flex;align-items:center;gap:8px"><b style="width:28px;flex:none">' + fmt1(sB[i]) + '</b><span class="bar" style="flex:1;height:7px"><i style="width:' + Math.round(sB[i] / 5 * 100) + '%;background:' + (sB[i] >= sA[i] ? '#5E3A87' : '#C9BBDD') + '"></i></span></div>').join('') + '</div></div>';
+
+  const wq = WQ[n % 4], vote = S.votes[K], base = [(n * 7) % 20 + 5, (n * 11) % 30 + 10, (n * 5) % 25 + 8, (n * 3) % 12 + 2];
+  const vals = base.map((v, i) => v + (vote === i ? 1 : 0)), total = vals.reduce((a, b) => a + b, 0), voted = vote !== undefined, topI = vals.indexOf(Math.max.apply(null, vals));
+  const week = '<div class="card" style="flex:1 1 260px"><h3>Kiez-Frage der Woche</h3><p style="margin:6px 0 4px;font-size:16px;font-weight:600;line-height:1.35">' + wq[0] + '</p><p class="small" style="margin:0 0 12px">Aus eigener Erfahrung, anonym.</p><div style="display:flex;flex-direction:column;gap:8px">' + wq[1].map((l, i) => { const pct = Math.round(vals[i] / total * 100); return '<button class="poll ' + (vote === i ? 'on' : '') + '" data-act="vote" data-i="' + i + '" aria-pressed="' + (vote === i) + '"><i style="width:' + (voted ? pct : 0) + '%;background:' + (vote === i ? '#DCD0EA' : '#E3EAF4') + '"></i><span style="font-weight:500">' + l + '</span><span style="font-weight:600">' + (voted ? pct + ' %' : '') + '</span></button>'; }).join('') + '</div><p class="small" style="margin:10px 0 0">' + (voted ? total + ' Antworten aus ' + esc(city) + '. Am häufigsten: ' + wq[1][topI] + '.' : 'Antworte, um das Ergebnis zu sehen.') + '</p></div>';
+  const experts = '<div class="card" style="flex:1 1 260px"><h3>Experten in der Nähe</h3><p class="sub">Profis aus ' + esc(city) + ' und Umgebung, die im Forum Fragen beantworten. Jeder Experte wurde von der FAIRkaufswerkstatt geprüft.</p>' + expertsOf(K, S.role).map((e) => '<div class="row"><span class="av" aria-hidden="true" style="background:#E3EAF4;color:#4A6FA5">' + ini(e[0]) + '</span><div style="flex:1;min-width:0"><div style="font-weight:600;font-size:15px">' + e[0] + '</div><div class="small">' + e[1] + '</div>' + geprueft + '</div><button class="btn out sm" style="min-height:40px" data-act="compose" data-l="disk" data-pre="' + esc(e[0]) + '">Frage stellen</button></div>').join('') + '<a href="https://www.fairkaufswerkstatt.de/" style="display:inline-block;margin-top:10px;font-size:14px;font-weight:600">Mehr über die FAIRkaufswerkstatt →</a></div>';
+  const kenner = '<div class="card" style="flex:1 1 260px"><h3>Kiez-Kenner in ' + esc(city) + '</h3><p class="sub">Das Abzeichen bekommt, wer mindestens 25 Antworten geschrieben hat, die andere als hilfreich markiert haben.</p>' + [0, 1, 2].map((j) => { const a = AUTH[(n + j * 2) % 7]; return '<div class="row"><span class="av" aria-hidden="true" style="background:#EEE7F6;color:#5E3A87">' + ini(a) + '</span><div style="flex:1;min-width:0"><div style="font-weight:600;font-size:15px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px">' + a + ' ' + kennerB + '</div><div class="small">' + (62 - j * 14 + (n % 9)) + ' hilfreiche Antworten · ' + TOP[(n + j) % 5] + '</div></div></div>'; }).join('') + '</div>';
+
+  const form = '<form id="plzForm" style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end"><label class="field" style="flex:1 1 200px">Deine Postleitzahl<input id="plzIn" inputmode="numeric" maxlength="5" autocomplete="postal-code" placeholder="z. B. 60385" value=""></label><button class="btn sl" type="submit" style="min-height:48px">Kiez öffnen</button></form>' + (S.err ? '<p role="alert" style="margin:-8px 0 0;font-size:14px;color:#B3261E">' + esc(S.err) + '</p>' : '') + (S.choices && S.choices.length > 1 ? '<div class="card" style="padding:14px 16px;margin-top:-6px"><div style="font-weight:600;font-size:15px">PLZ ' + esc(S.mine) + ' gehört zu mehreren Stadtteilen. Welcher ist deiner?</div><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">' + S.choices.map((c) => '<button class="chip ' + (c === S.viertel ? 'on' : '') + '" data-act="viertel" data-v="' + esc(c) + '">' + esc(c) + '</button>').join('') + '</div></div>' : '') + (S.info ? '<p class="small" style="margin:-8px 0 0">' + esc(S.info) + '</p>' : '');
+  return '<div class="wrap"><section class="hero"><h1>Dein Kiez, deine Wohnfragen</h1><p>Gib deine Postleitzahl ein und tausch dich mit Mietern, Vermietern, Käufern und Verkäufern aus deiner Gegend aus.</p></section><main class="layout">' + mapCol + '<div class="side">' + form + region + projects + steck + compare + '<div style="display:flex;flex-wrap:wrap;gap:20px">' + week + experts + kenner + '</div></div></main></div>';
+}
+function vTiles(layer) {
+  const PAL = [['#2B3E66', '#fff'], ['#4A6FA5', '#fff'], ['#93A9CC', '#182848'], ['#D9E1EE', '#182848']];
+  const tiles = F.map((f) => { const kk = '60~' + f[0]; const c = count(kk, layer); const lvl = c < 8 ? 0 : c < 14 ? 1 : c < 20 ? 2 : 3; const on = S.viertel === f[0]; const row = f[2] + 1 + (f[2] >= 7 ? 1 : 0); return '<button class="tile ' + (on ? 'pulse' : '') + '" data-act="viertel" data-v="' + esc(f[0]) + '" title="' + esc(f[0]) + ' · ' + f[1].join(', ') + '" aria-label="' + esc(f[0]) + ', PLZ ' + f[1].join(' und ') + '" aria-pressed="' + on + '" style="grid-column:' + (f[3] + 1) + ';grid-row:' + row + ';background:' + (on ? '#B9A6D3' : PAL[lvl][0]) + ';color:' + (on ? '#182848' : PAL[lvl][1]) + '"><span>' + f[1][0] + '</span></button>'; }).join('');
+  return '<div style="margin-top:14px;background:rgba(255,255,255,.08);border-radius:14px;padding:14px"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center"><div style="font-weight:600;font-size:16px">Frankfurt nach Stadtteilen</div><button class="togg" data-act="viertel" data-v="" aria-pressed="' + !S.viertel + '" style="' + (!S.viertel ? 'background:#fff;color:#182848;border:1.5px solid #fff' : 'background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.5)') + '">Ganz Frankfurt</button></div><div style="font-size:13px;color:#C5CEDD;margin-top:2px">Norden oben, der Main in der Mitte. Tippe auf deinen Stadtteil.</div><div class="tiles">' + tiles + '<div aria-hidden="true" style="grid-column:1 / -1;grid-row:8;align-self:center;height:10px;border-radius:99px;background:#6FA8A7;font-size:9px;line-height:10px;padding-left:8px;color:#182848;font-weight:700">Main</div></div><div style="margin-top:10px;font-size:14px;font-weight:600">' + (S.viertel ? esc(S.viertel) + ' · ' + esc(plzOf(S.viertel)) : 'Ganz Frankfurt ausgewählt') + '</div></div>';
+}
+function vThread() {
+  const t = S.thread && threadById(S.thread);
+  if (!t) { location.hash = 'kiezkarte'; return ''; }
+  const city = t.p ? nameOf(t.p) : t.region, layer = t.layer;
+  const on = !!S.same[t.id];
+  const ex = expertsOf(t.p || '60', 'alle')[0];
+  const baseAns = layer === 'exp' ? ANS.ges : (ANS[layer] || ANS.disk);
+  const answers = baseAns.map((a, i) => ({ type: a[0], text: a[1], i })).concat((S.answers[t.id] || []).map((x, k) => ({ type: 'me', text: x, i: 'm' + k })));
+  const n = t.p ? seedOf(t.p) : 3;
+  const ans = answers.map((a, idx) => { const hk = t.id + '|' + a.i; const h = !!S.helpful[hk]; const hc = (a.type === 'me' ? 0 : 3 + ((n + idx * 5) * 7) % 25) + (h ? 1 : 0);
+    let who;
+    if (a.type === 'exp') who = '<div style="display:flex;gap:10px;align-items:center"><span class="av" style="width:36px;height:36px;background:#E3EAF4;color:#4A6FA5">' + ini(ex[0]) + '</span><div><div style="font-weight:600">' + ex[0] + ' <span class="small" style="font-weight:400">· ' + ex[1] + '</span></div>' + geprueft + '</div></div>';
+    else if (a.type === 'kenner') { const nm = AUTH[(n + 4) % 7]; who = '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="av" style="width:36px;height:36px;background:#EEE7F6;color:#5E3A87">' + ini(nm) + '</span><b>' + nm + '</b>' + kennerB + '</div>'; }
+    else if (a.type === 'me') who = '<div style="display:flex;gap:10px;align-items:center"><span class="av" style="width:36px;height:36px;background:#B9A6D3;color:#182848">Du</span><b>Du</b><span class="small">gerade eben</span></div>';
+    else { const nm = AUTH[(n + 6) % 7]; who = '<div style="display:flex;gap:10px;align-items:center"><span class="av" style="width:36px;height:36px;background:#EFEEE8;color:#4A4F5C">' + ini(nm) + '</span><b>' + nm + '</b></div>'; }
+    return '<div class="answer ' + (a.type === 'exp' ? 'exp' : '') + '">' + who + '<p style="margin:10px 0 0">' + esc(a.text) + '</p>' + (a.type === 'me' ? '' : '<button class="same ' + (h ? 'on' : '') + '" data-act="helpful" data-k="' + esc(hk) + '" aria-pressed="' + h + '">' + (h ? 'Hilfreich ✓' : 'Hilfreich') + ' · ' + hc + '</button>') + '</div>'; }).join('');
+  const bodyHtml = t.paras ? t.paras.map((p) => '<p style="margin:0 0 12px">' + esc(p) + '</p>').join('') : '<p style="margin:0">' + esc(t.body || (BODY[layer] ? BODY[layer](city) : '')) + '</p>';
+  const backTo = layer === 'exp' ? ['erfahrungen', 'Zurück zu den Erfahrungen'] : ['kiezkarte', 'Zurück zu ' + city];
+  const sameL = SAME[layer] || SAME.ges;
+  return '<div class="wrap" style="max-width:860px;padding-block:20px 56px"><button class="back" data-act="go" data-v="' + backTo[0] + '">← ' + esc(backTo[1]) + '</button><article class="card" style="margin-top:6px"><div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><span class="badge" style="' + (BADGE[t.role] || 'background:#EEE7F6;color:#5E3A87') + '">' + esc(t.role) + '</span><span class="small">' + (layer === 'exp' ? 'Erfahrungsbericht · ' + esc(city) : layer === 'bau' ? 'Bauprojekt · ' + esc(city) : esc(LN[layer]) + ' · ' + esc(city)) + '</span></div><h1 style="margin:10px 0 0;font-size:clamp(26px,3.4vw,36px);line-height:1.12;font-weight:800;text-wrap:balance">' + esc(t.title) + '</h1><div class="meta" style="margin:10px 0 16px"><span>von <b style="color:var(--ink)">' + esc(t.author) + '</b></span>' + (t.kenner ? kennerB : '') + (t.neu ? neuB : '') + '<span>· ' + esc(t.time) + '</span></div>' + bodyHtml + '<button class="same ' + (on ? 'on' : '') + '" data-act="same" data-id="' + t.id + '" aria-pressed="' + on + '">' + sameL[on ? 1 : 0] + ' · ' + ((t.base || 0) + (on ? 1 : 0)) + '</button></article><section class="card" style="margin-top:20px"><h3>' + answers.length + ' Antworten</h3>' + ans + '<form id="ansForm" style="margin-top:16px;display:flex;flex-direction:column;gap:10px"><label class="field">Deine Antwort<textarea id="ansIn" placeholder="Teile dein Wissen mit der Nachbarschaft …"></textarea></label><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><button class="btn sl" type="submit">Antworten</button><span class="small">Bitte sachlich bleiben. Antworten sind keine Rechtsberatung.</span></div></form></section></div>';
+}
+function vForum() {
+  const regs = ['60', '10', '20', '50', '80', '04', '70', '28'];
+  let items = [];
+  regs.forEach((p, ri) => Object.keys(LN).forEach((l) => threadsOf(p, l).slice(0, 2).forEach((t, i) => items.push(Object.assign({ order: (ri * 7 + i * 13 + l.length * 3) % 50 }, t)))));
+  if (S.fLayer !== 'alle') items = items.filter((t) => t.layer === S.fLayer);
+  items.sort((a, b) => a.order - b.order);
+  items = items.slice(0, 14);
+  return '<div class="wrap" style="padding-block:28px 56px"><section class="hero" style="padding-top:0"><h1>Forum</h1><p>Hier siehst du die neuesten Beiträge aus allen Kiezen auf einen Blick. Für Fragen zu deiner Gegend gehst du am besten über die <a href="#kiezkarte">Kiezkarte</a> in dein Viertel.</p></section><div style="display:flex;flex-wrap:wrap;gap:8px;margin:16px 0">' + [['alle', 'Alle Bereiche']].concat(Object.keys(LN).map((k) => [k, LN[k]])).map((x) => '<button class="chip ' + (S.fLayer === x[0] ? 'on' : '') + '" data-act="flayer" data-k="' + x[0] + '" aria-pressed="' + (S.fLayer === x[0]) + '">' + x[1] + '</button>').join('') + '</div><div class="list" style="display:flex;flex-direction:column;gap:10px">' + items.map((t) => '<button class="item" data-act="openr" data-id="' + t.id + '" data-p="' + t.p + '"><div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><span class="badge" style="' + BADGE[t.role] + '">' + t.role + '</span><span class="badge" style="background:#EFEEE8;color:#4A4F5C">' + esc(reg(t.p)[1]) + '</span><span class="small">' + LN[t.layer] + '</span></div><div style="font-weight:600;font-size:17px;margin-top:6px">' + esc(t.title) + '</div><div class="meta"><span>von <b style="color:var(--ink)">' + esc(t.author) + '</b></span>' + (t.kenner ? kennerB : '') + '<span>· ' + esc(t.time) + '</span></div></button>').join('') + '</div></div>';
+}
+function vErf() {
+  const cats = ['Alle', 'Kauf', 'Verkauf', 'Miete', 'Vermietung'];
+  const list = EXP.map((e, i) => ({ e, i })).filter((x) => S.expCat === 'Alle' || x.e[0] === S.expCat);
+  return '<div class="wrap" style="padding-block:28px 56px"><section class="hero" style="padding-top:0"><h1>Erfahrungen</h1><p>Hier erzählen Mitglieder rückblickend, wie ein Kauf, Verkauf, eine Wohnungssuche oder ein Mieterwechsel wirklich gelaufen ist, inklusive der Fehler, die sie nicht wieder machen würden. Erfahrungen sind nicht an ein Viertel gebunden und helfen allen, die denselben Schritt noch vor sich haben. Wer gerade eine konkrete Frage hat, stellt sie besser in den Diskussionen seines Kiezes.</p></section><div style="display:flex;flex-wrap:wrap;gap:8px;margin:16px 0">' + cats.map((c) => '<button class="chip ' + (S.expCat === c ? 'on' : '') + '" data-act="expcat" data-k="' + c + '" aria-pressed="' + (S.expCat === c) + '">' + c + '</button>').join('') + '<button class="btn out sm" style="margin-left:auto;min-height:36px" data-act="toast" data-msg="Im Prototyp ist das Schreiben von Erfahrungsberichten nur angedeutet.">Erfahrung teilen</button></div><div class="grid2 list">' + list.map((x) => '<button class="item" data-act="open" data-id="e:' + x.i + '"><div style="display:flex;gap:6px;flex-wrap:wrap"><span class="badge" style="background:#EEE7F6;color:#5E3A87">' + x.e[0] + '</span><span class="badge" style="background:#EFEEE8;color:#4A4F5C">' + x.e[2] + '</span></div><div class="disp" style="font-weight:600;font-size:19px;line-height:1.25;margin-top:8px">' + esc(x.e[1]) + '</div><p class="small" style="margin:8px 0 0">' + esc(x.e[4][0].slice(0, 120)) + ' …</p><div class="meta" style="margin-top:10px"><span>von <b style="color:var(--ink)">' + x.e[3] + '</b></span>' + kennerB + '</div></button>').join('') + '</div></div>';
+}
+function vRat() {
+  if (S.article !== null && ART[S.article]) { const a = ART[S.article]; return '<div class="wrap" style="max-width:820px;padding-block:20px 56px"><button class="back" data-act="article" data-i="-1">← Zurück zum Ratgeber</button><article class="card"><h1 style="margin:0;font-size:clamp(26px,3.4vw,36px);font-weight:800;line-height:1.12">' + a[0] + '</h1><p class="sub" style="font-size:16px">' + a[1] + '</p>' + a[2].map((p) => '<p style="margin:0 0 12px">' + p + '</p>').join('') + '<a class="btn sl" href="#kiezkarte" style="margin-top:6px">Frage im Kiez stellen</a></article></div>'; }
+  return '<div class="wrap" style="padding-block:28px 56px"><section class="hero" style="padding-top:0"><h1>Ratgeber</h1><p>Kurze Anleitungen zu den häufigsten Fragen rund um Mieten, Vermieten, Kaufen und Verkaufen.</p></section><div class="grid2 list" style="margin-top:16px">' + ART.map((a, i) => '<button class="item" data-act="article" data-i="' + i + '"><div class="disp" style="font-weight:600;font-size:19px">' + a[0] + '</div><p class="small" style="margin:6px 0 0">' + a[1] + '</p><span style="display:inline-block;margin-top:10px;font-weight:600;color:var(--slate)">Lesen →</span></button>').join('') + '</div></div>';
+}
+function calcVals() { const c = S.calc; const g = GREST[c.land] || GREST[6]; const st = c.price * g[1] / 100, no = c.price * c.notar / 100, mk = c.price * c.makler / 100; return { g, st, no, mk, sum: st + no + mk, total: c.price + st + no + mk }; }
+function vCalc() {
+  const c = S.calc, v = calcVals();
+  return '<div class="wrap" style="padding-block:28px 56px"><section class="hero" style="padding-top:0"><h1>Kaufnebenkosten-Rechner</h1><p>Was kommt beim Immobilienkauf zum Kaufpreis dazu? Grunderwerbsteuer nach Bundesland, Notar und Grundbuch, optional Makler.</p></section><div style="display:flex;flex-wrap:wrap;gap:24px;margin-top:16px;align-items:flex-start"><form class="card" id="calcForm" style="flex:1 1 320px;display:flex;flex-direction:column;gap:14px"><label class="field">Kaufpreis in €<input id="cPrice" inputmode="numeric" value="' + de(c.price) + '"></label><label class="field">Bundesland<select id="cLand">' + GREST.map((g, i) => '<option value="' + i + '"' + (i === c.land ? ' selected' : '') + '>' + g[0] + ' (' + fmt1(g[1]) + ' %)</option>').join('') + '</select></label><label class="field">Notar und Grundbuch in %<input id="cNotar" inputmode="decimal" value="' + fmt1(c.notar) + '"></label><label class="field">Maklerprovision für Käufer in %<input id="cMakler" inputmode="decimal" value="' + String(c.makler).replace('.', ',') + '"></label><p class="small" style="margin:0">Steuersätze Stand 2026, ohne Gewähr. Notar und Grundbuch liegen meist bei etwa 1,5 bis 2 % des Kaufpreises.</p></form><div class="card" style="flex:1 1 320px;background:#182848;color:#fff;border-color:#182848"><div style="font-size:14px;color:#C5CEDD">Kaufnebenkosten gesamt</div><div class="kpi" id="cSum">' + eur(v.sum) + '</div><div style="margin-top:16px;display:flex;flex-direction:column;gap:10px;font-size:15px"><div style="display:flex;justify-content:space-between;gap:12px"><span>Grunderwerbsteuer (<span id="cRate">' + fmt1(v.g[1]) + '</span> %)</span><b id="cSt" style="white-space:nowrap">' + eur(v.st) + '</b></div><div style="display:flex;justify-content:space-between;gap:12px"><span>Notar und Grundbuch</span><b id="cNo" style="white-space:nowrap">' + eur(v.no) + '</b></div><div style="display:flex;justify-content:space-between;gap:12px"><span>Makler</span><b id="cMk" style="white-space:nowrap">' + eur(v.mk) + '</b></div><div style="display:flex;justify-content:space-between;gap:12px;border-top:1px solid rgba(255,255,255,.2);padding-top:10px"><span>Gesamtkosten inklusive Kaufpreis</span><b id="cTot" style="white-space:nowrap">' + eur(v.total) + '</b></div></div><p style="font-size:13px;color:#C5CEDD;margin:16px 0 0">Unsicher bei der Finanzierung? Frag die geprüften Experten in deinem Kiez.</p><a class="btn la" href="#kiezkarte" style="margin-top:10px">Zur Kiezkarte</a></div></div></div>';
+}
+
+/* ---------- render ---------- */
+const VIEWS = { feed: vFeed, frage: vFrage, kiezkarte: vKiez, beitrag: vThread, experten: vExperten, webinare: vWebinare, kalender: vKalender, wissen: vWissen, artikel: vArtikel, news: vNews, nachrichten: vNachrichten, profil: vProfil, erfahrungen: vErf, rechner: vCalc };
+let lastView = '';
+function render(keepScroll) {
+  let view = (location.hash || '').replace('#', '');
+  if (!VIEWS[view]) view = 'feed';
+  const y = window.scrollY;
+  app.innerHTML = shell(view, VIEWS[view]());
+  if (view !== lastView && !keepScroll) window.scrollTo(0, 0); else window.scrollTo(0, y);
+  lastView = view;
+  save();
+}
+window.addEventListener('hashchange', () => render(false));
+let toastT;
+function toast(msg) { let el = document.querySelector('.toast'); if (!el) { el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); } el.textContent = msg; clearTimeout(toastT); toastT = setTimeout(() => el.remove(), 2800); }
+function openDlg(html) { dlg.innerHTML = html; try { dlg.showModal(); } catch (e) { dlg.setAttribute('open', ''); } }
+function closeDlg() { try { dlg.close(); } catch (e) { dlg.removeAttribute('open'); } }
+function compose(layer, pre) {
+  const city = nameOf(curK());
+  const title = pre && pre !== 'local' ? 'Frage an ' + pre + ': ' : '';
+  openDlg('<form class="dlg" id="composeForm"><h2 style="margin:0;font-size:24px;font-weight:800">Neuer Beitrag in ' + esc(city) + '</h2>' + (pre === 'local' ? '<p class="small" style="margin:0">Dein Beitrag bekommt das Abzeichen „Neu im Kiez“.</p>' : '') + (pre && pre !== 'local' ? '<p class="small" style="margin:0">Geprüfte Experten werden benachrichtigt und antworten öffentlich im Forum.</p>' : '') + '<div id="fHelp" class="small" style="margin:0;background:var(--off);border-radius:10px;padding:10px 12px">' + HELP[layer][1] + '</div><label class="field">Bereich<select id="fLayer">' + Object.keys(LN).map((k) => '<option value="' + k + '"' + (k === layer ? ' selected' : '') + '>' + LN[k] + '</option>').join('') + '</select></label><label class="field">Ich schreibe als<select id="fRole">' + ['Mieter', 'Vermieter', 'Käufer', 'Verkäufer'].map((r) => '<option>' + r + '</option>').join('') + '</select></label><label class="field">Titel<input id="fTitle" required maxlength="120" value="' + esc(title) + '" placeholder="Worum geht es?"></label><label class="field">Text<textarea id="fBody" placeholder="Beschreibe deine Frage oder dein Wissen …"></textarea></label><input type="hidden" id="fNeu" value="' + (pre === 'local' || S.moving[curK()] ? '1' : '') + '"><div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap"><button type="button" class="btn gh" data-act="close">Abbrechen</button><button type="submit" class="btn sl">Veröffentlichen</button></div></form>');
+  setTimeout(() => { const i = document.getElementById('fTitle'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 30);
+}
+const ACT = {
+  sel: (el) => { S.sel = el.dataset.p; S.viertel = null; S.choices = null; S.info = ''; S.err = ''; S.role = 'alle'; render(true); },
+  maplayer: (el) => { S.mapLayer = el.dataset.k; render(true); },
+  seek: (el) => { const K = curK(); const it = Object.assign({}, S.interest[K] || {}); it[el.dataset.k] = !it[el.dataset.k]; S.interest = Object.assign({}, S.interest, { [K]: it }); render(true); },
+  join: () => { const K = curK(); S.joined = Object.assign({}, S.joined, { [K]: !S.joined[K] }); render(true); if (S.joined[K]) toast('Willkommen im Kiez ' + nameOf(K) + '!'); },
+  sub: () => { const K = curK(); const on = !!S.subs[K]; S.subs = Object.assign({}, S.subs, { [K]: on ? undefined : { posts: true, answers: true, meet: true, bau: false } }); render(true); },
+  subopt: (el) => { const K = curK(); const s = Object.assign({}, S.subs[K]); s[el.dataset.k] = !s[el.dataset.k]; S.subs = Object.assign({}, S.subs, { [K]: s }); render(true); },
+  move: () => { const K = curK(); S.moving = Object.assign({}, S.moving, { [K]: !S.moving[K] }); render(true); },
+  layer: (el) => { S.layer = el.dataset.k; S.role = 'alle'; render(true); },
+  role: (el) => { S.role = el.dataset.k; render(true); },
+  same: (el) => { S.same = Object.assign({}, S.same, { [el.dataset.id]: !S.same[el.dataset.id] }); render(true); },
+  helpful: (el) => { S.helpful = Object.assign({}, S.helpful, { [el.dataset.k]: !S.helpful[el.dataset.k] }); render(true); },
+  follow: (el) => { S.follow = Object.assign({}, S.follow, { [el.dataset.id]: !S.follow[el.dataset.id] }); render(true); },
+  street: (el) => { const k = el.dataset.k, v = el.dataset.v; S.street = Object.assign({}, S.street, { [k]: S.street[k] === v ? undefined : v }); render(true); },
+  vote: (el) => { S.votes = Object.assign({}, S.votes, { [curK()]: +el.dataset.i }); render(true); },
+  zoom: (el) => { const d = +el.dataset.d; S.zoom = Math.min(32, Math.max(1, (S.zoom || 1) * (d > 0 ? 2 : 0.5))); if (d > 0 && S.zoom >= 2 && S.cx === 50 && S.cy === 50) { const r = reg(S.sel); const p = pos(r[2], r[3]); S.cx = p.x; S.cy = p.y; } render(true); },
+  zoomreset: () => { S.zoom = 1; S.cx = 50; S.cy = 50; render(true); },
+  viertel: (el) => { S.sel = '60'; S.viertel = el.dataset.v || null; S.role = 'alle'; S.info = ''; S.err = ''; if (S.choices && S.choices.indexOf(S.viertel) < 0) S.choices = null; render(true); },
+  open: (el) => { S.thread = el.dataset.id; if (location.hash === '#beitrag') render(false); else location.hash = 'beitrag'; },
+  openr: (el) => { S.sel = el.dataset.p; S.viertel = null; S.layer = el.dataset.id.split(':')[2] || S.layer; ACT.open(el); },
+  go: (el) => { location.hash = el.dataset.v; },
+  flayer: (el) => { S.fLayer = el.dataset.k; render(true); },
+  expcat: (el) => { S.expCat = el.dataset.k; render(true); },
+  article: (el) => { const i = +el.dataset.i; S.article = i < 0 ? null : i; render(false); window.scrollTo(0, 0); },
+  compose: (el) => compose(el.dataset.l || S.layer, el.dataset.pre),
+  addproj: () => openDlg('<form class="dlg" id="projForm"><h2 style="margin:0;font-size:24px;font-weight:800">Bauprojekt melden</h2><p class="small" style="margin:0">Bitte nur Projekte, über die du gesicherte Infos hast, z. B. vom Bauschild.</p><label class="field">Name oder Ort<input id="pTitle" required maxlength="80" placeholder="z. B. Neubau an der Bergerstraße"></label><label class="field">Was wird gebaut?<input id="pDesc" maxlength="120" placeholder="z. B. 40 Wohnungen und eine Kita"></label><label class="field">Stand<select id="pStatus"><option>Geplant</option><option>Genehmigt</option><option>Im Bau</option></select></label><div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap"><button type="button" class="btn gh" data-act="close">Abbrechen</button><button type="submit" class="btn pe">Projekt melden</button></div></form>'),
+  login: () => openDlg('<div class="dlg"><h2 style="margin:0;font-size:24px;font-weight:800">Anmelden</h2><p style="margin:0">Das ist ein Prototyp: Eine echte Anmeldung gibt es hier noch nicht. Du kannst dich trotzdem überall durchklicken, deine Klicks werden in diesem Browser gemerkt.</p><div style="display:flex;justify-content:flex-end"><button class="btn sl" data-act="close">Als Gast weiter</button></div></div>'),
+  close: () => closeDlg(),
+  toast: (el) => toast(el.dataset.msg)
+};
+document.addEventListener('click', (e) => { const el = e.target.closest('[data-act]'); if (!el) return; const f = ACT[el.dataset.act]; if (f) { e.preventDefault(); f(el); } });
+document.addEventListener('change', (e) => {
+  if (e.target.id === 'cmpSel') { S.cmp = e.target.value; render(true); }
+  if (e.target.id === 'fLayer') { const h = document.getElementById('fHelp'); if (h) h.textContent = HELP[e.target.value][1]; }
+  if (e.target.id === 'cLand') { S.calc = Object.assign({}, S.calc, { land: +e.target.value }); updCalc(); }
+});
+document.addEventListener('input', (e) => {
+  const id = e.target.id;
+  if (id === 'plzIn') e.target.value = e.target.value.replace(/\D/g, '').slice(0, 5);
+  if (id === 'cPrice') { const v = parseInt(e.target.value.replace(/\D/g, ''), 10); S.calc = Object.assign({}, S.calc, { price: isNaN(v) ? 0 : Math.min(v, 99000000) }); updCalc(); }
+  if (id === 'cNotar' || id === 'cMakler') { const v = parseFloat(e.target.value.replace(',', '.')); const k = id === 'cNotar' ? 'notar' : 'makler'; S.calc = Object.assign({}, S.calc, { [k]: isNaN(v) ? 0 : Math.min(Math.max(v, 0), 20) }); updCalc(); }
+});
+function updCalc() { const v = calcVals(); const set = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; }; set('cSum', eur(v.sum)); set('cSt', eur(v.st)); set('cNo', eur(v.no)); set('cMk', eur(v.mk)); set('cTot', eur(v.total)); set('cRate', fmt1(v.g[1])); save(); }
+document.addEventListener('submit', (e) => {
+  const f = e.target; e.preventDefault();
+  if (f.id === 'plzForm') {
+    const v = (document.getElementById('plzIn').value || '').trim();
+    if (!/^\d{5}$/.test(v)) { S.err = 'Bitte gib eine fünfstellige Postleitzahl ein.'; render(true); return; }
+    const fr = ffmLookup(v);
+    if (fr) { const g = FGEO[fr[0]]; if (g) { const pp = pos(g[0], g[1]); S.zoom = Math.max(S.zoom || 1, 16); S.cx = pp.x; S.cy = pp.y; } S.sel = '60'; S.viertel = fr[0]; S.choices = fr.length > 1 ? fr.slice() : null; S.mine = v; S.err = ''; S.info = ''; S.role = 'alle'; render(true); toast('Willkommen in ' + fr[0] + ', Frankfurt'); return; }
+    const p = v.slice(0, 2);
+    if (!R.find((r) => r[0] === p)) { S.err = 'Für diese PLZ gibt es noch keinen Kiez. Gründe ihn als Erste oder Erster!'; render(true); return; }
+    { const rr = reg(p), pp = pos(rr[2], rr[3]); S.zoom = 2; S.cx = pp.x; S.cy = pp.y; } S.sel = p; S.viertel = null; S.choices = null; S.mine = v; S.err = ''; S.role = 'alle'; S.info = 'Die Viertel-Ansicht gibt es im Prototyp für Frankfurt, die Startregion. Für ' + reg(p)[1] + ' siehst du vorerst die ganze Region.'; render(true); toast('Kiez ' + reg(p)[1] + ' geöffnet');
+  }
+  if (f.id === 'composeForm') {
+    const title = document.getElementById('fTitle').value.trim(); if (!title) return;
+    const post = { layer: document.getElementById('fLayer').value, role: document.getElementById('fRole').value, title, body: document.getElementById('fBody').value.trim() || 'Ohne weiteren Text.', time: 'gerade eben', neu: !!document.getElementById('fNeu').value };
+    const K = curK(); S.posts = Object.assign({}, S.posts, { [K]: (S.posts[K] || []).concat([post]) }); S.layer = post.layer; S.role = 'alle';
+    closeDlg(); render(true); toast('Dein Beitrag ist online.');
+  }
+  if (f.id === 'projForm') {
+    const t = document.getElementById('pTitle').value.trim(); if (!t) return;
+    const x = { title: t, desc: document.getElementById('pDesc').value.trim() || 'Noch keine Details', status: document.getElementById('pStatus').value, when: 'gemeldet von dir' };
+    const K = curK(); S.projX = Object.assign({}, S.projX, { [K]: (S.projX[K] || []).concat([x]) }); closeDlg(); render(true); toast('Danke! Das Projekt ist jetzt auf der Karte.');
+  }
+  if (f.id === 'ansForm') {
+    const t = document.getElementById('ansIn').value.trim(); if (!t || !S.thread) return;
+    S.answers = Object.assign({}, S.answers, { [S.thread]: (S.answers[S.thread] || []).concat([t]) }); render(true); toast('Deine Antwort ist online.');
+  }
+});
+dlg.addEventListener('click', (e) => { if (e.target === dlg) closeDlg(); });
+let drag = null, dragMoved = false;
+const applyLayer = () => { const L = document.getElementById('mapLayer'); if (!L) return; const Z = S.zoom || 1; S.cx = Math.min(Math.max(S.cx, 50 / Z), 100 - 50 / Z); S.cy = Math.min(Math.max(S.cy, 50 / Z), 100 - 50 / Z); L.style.left = (50 - S.cx * Z) + '%'; L.style.top = (50 - S.cy * Z) + '%'; };
+document.addEventListener('pointerdown', (e) => { const vp = e.target.closest('#mapVp'); if (!vp || e.target.closest('.zoomctl') || (S.zoom || 1) <= 1) return; const r = vp.getBoundingClientRect(); drag = { x: e.clientX, y: e.clientY, cx: S.cx, cy: S.cy, w: r.width, h: r.height, vp }; dragMoved = false; });
+document.addEventListener('pointermove', (e) => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (!dragMoved && Math.abs(dx) + Math.abs(dy) < 5) return; if (!dragMoved) { dragMoved = true; drag.vp.classList.add('drag'); } const Z = S.zoom || 1; S.cx = drag.cx - dx / drag.w * 100 / Z; S.cy = drag.cy - dy / drag.h * 100 / Z; applyLayer(); });
+document.addEventListener('pointerup', () => { if (!drag) return; drag.vp.classList.remove('drag'); drag = null; save(); });
+document.addEventListener('click', (e) => { if (dragMoved && e.target.closest('#mapVp')) { e.stopPropagation(); e.preventDefault(); dragMoved = false; } }, true);
+document.addEventListener('dblclick', (e) => { const vp = e.target.closest('#mapVp'); if (!vp || e.target.closest('.zoomctl')) return; const r = vp.getBoundingClientRect(); const Z = S.zoom || 1; S.cx = S.cx + ((e.clientX - r.left) / r.width * 100 - 50) / Z; S.cy = S.cy + ((e.clientY - r.top) / r.height * 100 - 50) / Z; S.zoom = Math.min(32, Z * 2); render(true); });
+document.addEventListener('wheel', (e) => { const vp = e.target.closest('#mapVp'); if (!vp || !(e.ctrlKey || e.metaKey)) return; e.preventDefault(); S.zoom = Math.min(32, Math.max(1, (S.zoom || 1) * (e.deltaY < 0 ? 2 : 0.5))); render(true); }, { passive: false });
+/* ---------- community ---------- */
+const IC = {
+  feed: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+  map: '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/>',
+  exp: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/><path d="m15.5 11.5 1.5 1.5 3-3"/>',
+  web: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><path d="m10 8.5 4 2-4 2z"/>',
+  cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7"/>',
+  news: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/>',
+  msg: '<path d="M4 5h16v11H8l-4 4z"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+  up: '<path d="M12 5 5 13h4.5v6h5v-6H19z"/>',
+  dn: '<path d="M12 19 5 11h4.5V5h5v6H19z"/>',
+  com: '<path d="M4 5h16v11H8l-4 4z"/>',
+  mark: '<path d="M6 3h12v18l-6-4-6 4z"/>',
+  share: '<path d="M4 12v8h16v-8M12 3v12M7 8l5-5 5 5"/>',
+  calc: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M8 15h2M12 15h2"/>'
+};
+const ico = (k, s, fill) => '<svg width="' + (s || 20) + '" height="' + (s || 20) + '" viewBox="0 0 24 24" aria-hidden="true" fill="' + (fill ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="' + (fill ? 0 : 1.8) + '" stroke-linecap="round" stroke-linejoin="round">' + IC[k] + '</svg>';
+const verB = '<span class="badge b-ver" title="Verifiziert von der FAIRkaufswerkstatt"><svg width="11" height="11" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.4 6.6 11.3 12.6 4.8" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Verifiziert · FAIRkaufswerkstatt</span>';
+const CATS = [['alle', 'Alle'], ['kaufen', 'Kaufen'], ['verkaufen', 'Verkaufen'], ['mieten', 'Mieten'], ['vermieten', 'Vermieten'], ['finanz', 'Finanzierung'], ['recht', 'Recht & Steuern'], ['kiez', 'Kiez']];
+const CATN = {}; CATS.forEach((c) => { CATN[c[0]] = c[1]; });
+const PEOPLE = {
+  kai: ['Kai R.', 'kai_r', 'Käufer', 'Bornheim, Frankfurt'], aylin: ['Aylin S.', 'aylin.s', 'Mieterin', 'Maxvorstadt, München'], petra: ['Petra H.', 'petra_h', 'Vermieterin', 'Ehrenfeld, Köln'], oemer: ['Ömer K.', 'oemer_k', 'Vermieter', 'Plagwitz, Leipzig'], sofia: ['Sofia B.', 'sofia_b', 'Käuferin', 'Neukölln, Berlin'], jonas: ['Jonas W.', 'jonas_w', 'Eigentümer', 'Eimsbüttel, Hamburg'], lena: ['Lena M.', 'lena_m', 'Mieterin', 'Bornheim, Frankfurt'], max: ['Max T.', 'max_t', 'Verkäufer', 'Sachsenhausen, Frankfurt'], spam: ['Rendite24', 'rendite24', 'neu', ''],
+  sabine: ['Sabine Keller', 'sabine.keller', 'Fachanwältin für Mietrecht', '', 1], murat: ['Murat Demir', 'murat.demir', 'Sachverständiger für Immobilienbewertung', '', 1], jana: ['Jana Lehmann', 'jana.lehmann', 'Finanzierungsberaterin', '', 1], thomas: ['Thomas Richter', 'thomas.richter', 'Hausverwalter', '', 1], elena: ['Elena Novak', 'elena.novak', 'Energieberaterin', '', 1], markus: ['Markus Brandt', 'markus.brandt', 'Steuerberater für Immobilien', '', 1], nina: ['Nina Albrecht', 'nina.albrecht', 'Verkaufscoach, FAIRkaufswerkstatt', '', 1],
+  news: ['roofmates News', 'roofmates_news', 'Channel', '', 0, 1], team: ['roofmates Team', 'roofmates', 'Team', '', 0, 1]
+};
+const KENNER = ['lena', 'jonas', 'petra'];
+const avatar = (id, sz) => { const p = PEOPLE[id] || ['Du', 'du', '', '']; const e = p[4], ch = p[5]; const bg = id === 'me' ? '#B9A6D3;color:#182848' : e ? '#236E6D;color:#fff' : ch ? '#182848;color:#fff' : '#E3EAF4;color:#182848'; return '<span class="av2" aria-hidden="true" style="background:' + bg + (sz ? ';width:' + sz + 'px;height:' + sz + 'px;font-size:' + Math.max(10, Math.round(sz * 0.36)) + 'px' : '') + '">' + (id === 'me' ? 'Du' : ch ? 'rm' : ini(p[0])) + '</span>'; };
+const who = (id) => { if (id === 'me') return '<b>Du</b> <span>@du</span>'; const p = PEOPLE[id]; return '<b>' + esc(p[0]) + '</b>' + (p[4] ? ' ' + verB : '') + (KENNER.indexOf(id) >= 0 ? ' ' + kennerB : '') + ' <span>@' + p[1] + '</span>'; };
+const ago = (m) => m < 60 ? 'vor ' + m + ' Min.' : m < 1440 ? 'vor ' + Math.round(m / 60) + ' Std.' : 'vor ' + Math.round(m / 1440) + ' Tagen';
+const FEED = [
+  { id: 'q1', cat: 'kaufen', a: 'kai', kiez: 'Bornheim, Frankfurt', m: 95, t: 'Lohnt sich ein Gutachter vor dem Kauf einer Altbauwohnung?', b: 'Wir haben eine Dreizimmerwohnung, Baujahr 1912, in Aussicht. Der Makler sagt, das sei alles in Ordnung. Lohnt sich trotzdem ein unabhängiger Gutachter, und was kostet so etwas ungefähr?', up: 48, dn: 2, art: 'k1', ans: [['murat', 'Bei Altbauten fast immer. Ein Sachverständiger schaut sich Feuchtigkeit, Dach, Leitungen und Heizung an, also genau die Punkte, die später teuer werden. Die Kosten hängen vom Umfang ab, für eine Besichtigung mit Kurzbericht ist das im Vergleich zum Kaufpreis überschaubar. Wichtig: Den Termin vor der Reservierung machen, nicht danach.', 31, 1, 1], ['jonas', 'Bei unserem Altbau hat der Gutachter Feuchtigkeit im Keller gefunden, die nicht im Exposé stand. Damit konnten wir den Preis nachverhandeln. Hat sich mehrfach gelohnt.', 18, 0], ['lena', 'Lass dir auch die Protokolle der Eigentümerversammlungen geben. Da steht oft, welche Sanierungen anstehen.', 9, 0]] },
+  { id: 'q2', cat: 'mieten', a: 'aylin', kiez: 'Maxvorstadt, München', m: 180, t: 'Vermieter verlangt beim Auszug eine komplette Renovierung. Muss ich das?', b: 'In meinem Mietvertrag steht eine Klausel zu Schönheitsreparaturen. Ich wohne erst zwei Jahre hier und habe die Wohnung damals unrenoviert übernommen. Was gilt da?', up: 39, dn: 1, ans: [['sabine', 'Das hängt vom genauen Wortlaut der Klausel ab. Viele Klauseln zu Schönheitsreparaturen sind unwirksam, zum Beispiel wenn starre Fristen vorgeschrieben sind oder die Wohnung unrenoviert übergeben wurde. Schick die Klausel am besten einem Mieterverein oder einer Anwältin zur Prüfung, bevor du renovierst.', 27, 0, 1], ['petra', 'Als Vermieterin kann ich sagen: Sprich offen mit deinem Vermieter. Oft reicht eine besenreine Übergabe, wenn nichts beschädigt ist.', 6, 1]] },
+  { id: 'n1', type: 'news', cat: 'kiez', a: 'news', m: 240, t: 'Die Immo-News der Woche', b: 'Was diese Woche für Käufer, Verkäufer, Mieter und Vermieter wichtig war, kurz zusammengefasst. Alle Meldungen im News-Channel.', up: 56, dn: 0, ans: [] },
+  { id: 'q3', cat: 'verkaufen', a: 'petra', kiez: 'Ehrenfeld, Köln', m: 300, t: 'Wohnung privat verkaufen: Welche Unterlagen brauche ich?', b: 'Ich möchte meine Eigentumswohnung ohne Makler verkaufen. Welche Unterlagen sollte ich vorbereiten, bevor ich das Inserat online stelle?', up: 35, dn: 0, art: 'k2', ans: [['nina', 'Für eine Eigentumswohnung brauchst du in der Regel: aktuellen Grundbuchauszug, Energieausweis, Teilungserklärung, Protokolle der letzten Eigentümerversammlungen, Wirtschaftsplan und Hausgeldabrechnung, Wohnflächenberechnung und Grundrisse. Mit vollständigen Unterlagen wirkst du professionell und Käufer bekommen schneller eine Finanzierungszusage.', 29, 0, 1], ['max', 'Den Energieausweis unbedingt vorher machen lassen, ohne den solltest du nicht inserieren.', 11, 0]] },
+  { id: 'ev1', type: 'event', ev: 'e1', cat: 'mieten', a: 'team', m: 360, t: 'Frag den Experten: Live-Sprechstunde Mietrecht', b: 'Fachanwältin Sabine Keller beantwortet eure Fragen zu Mietvertrag, Nebenkosten und Auszug. Kostenlos, online, 30 Plätze.', up: 24, dn: 0, ans: [] },
+  { id: 'q4', cat: 'finanz', a: 'sofia', kiez: 'Neukölln, Berlin', m: 420, t: 'Wie viel Eigenkapital sollte man für den ersten Kauf mitbringen?', b: 'Wir sparen auf unsere erste Wohnung. Die Banken sagen alle etwas anderes. Gibt es eine Faustregel?', up: 33, dn: 1, art: 'k3', ans: [['jana', 'Eine gängige Faustregel: Mindestens die Kaufnebenkosten, also Grunderwerbsteuer, Notar und Grundbuch und gegebenenfalls Makler, solltet ihr aus Eigenkapital zahlen können. Je mehr Eigenkapital darüber hinaus, desto besser meist die Konditionen. Plant zusätzlich eine Reserve für Unvorhergesehenes ein.', 33, 0, 1], ['kai', 'Wir hatten etwas mehr als die Nebenkosten und haben gute Konditionen bekommen. Mehrere Angebote vergleichen lohnt sich.', 8, 0]] },
+  { id: 'q5', cat: 'recht', a: 'jonas', kiez: 'Eimsbüttel, Hamburg', m: 600, t: 'Wann kann ich meine vermietete Wohnung steuerfrei verkaufen?', b: 'Ich habe die Wohnung vor sieben Jahren gekauft und vermiete sie seitdem. Jetzt überlege ich zu verkaufen. Muss ich den Gewinn versteuern?', up: 27, dn: 0, art: 'k4', ans: [['markus', 'Bei einer privat vermieteten Immobilie gilt in der Regel eine Spekulationsfrist von zehn Jahren zwischen Kauf und Verkauf. Verkaufst du vorher, ist der Gewinn grundsätzlich steuerpflichtig. Es gibt Ausnahmen, etwa bei Eigennutzung. Lass dich vor dem Verkauf für deinen Einzelfall beraten.', 24, 0, 1]] },
+  { id: 'q6', cat: 'vermieten', a: 'oemer', kiez: 'Plagwitz, Leipzig', m: 720, t: 'Darf ich die Grundsteuer auf die Nebenkosten umlegen?', b: 'Erste vermietete Wohnung, erste Nebenkostenabrechnung. Gehört die Grundsteuer dazu?', up: 22, dn: 0, ans: [['thomas', 'Ja, die Grundsteuer gehört zu den umlagefähigen Betriebskosten, wenn im Mietvertrag vereinbart ist, dass der Mieter die Betriebskosten trägt. Achte auf einen nachvollziehbaren Verteilerschlüssel.', 19, 0, 1], ['petra', 'Ich lege sie auch um. Wichtig ist, dass es im Vertrag steht.', 5, 0]] },
+  { id: 'q7', cat: 'kiez', a: 'lena', kiez: 'Bornheim, Frankfurt', m: 30, t: 'Weiß jemand, was am Ende unserer Straße gebaut wird?', b: 'Seit Montag steht ein Bauzaun, aber noch kein Schild. Wohnungen? Büros? Wer weiß mehr?', up: 14, dn: 0, ans: [] },
+  { id: 'q8', cat: 'kaufen', a: 'aylin', kiez: 'Maxvorstadt, München', m: 1500, t: 'Erste Besichtigung nächste Woche: Worauf achtet ihr?', b: 'Wir schauen uns zum ersten Mal eine Eigentumswohnung an. Habt ihr eine Checkliste?', up: 19, dn: 0, ans: [['lena', 'Fenster, Feuchtigkeit, Heizung, Bad. Und frag nach der Instandhaltungsrücklage!', 12, 0], ['murat', 'Ergänzend: Schau dir auch Keller und Treppenhaus an, sie verraten viel über den Zustand des ganzen Hauses.', 10, 0]] },
+  { id: 'q9', cat: 'verkaufen', a: 'max', kiez: 'Sachsenhausen, Frankfurt', m: 2000, t: 'Makler oder selbst verkaufen? Eure Erfahrungen?', b: 'Ich schwanke. Ein Makler nimmt mir Arbeit ab, kostet aber. Wie habt ihr das gemacht?', up: 17, dn: 2, ans: [['nina', 'Beides kann sinnvoll sein. Entscheidend ist, wie viel Zeit du hast und wie sicher du dich bei Preis, Unterlagen und Verhandlung fühlst. Es gibt auch Zwischenwege: selbst verkaufen und sich bei einzelnen Schritten professionell begleiten lassen.', 15, 0, 1], ['petra', 'Ich habe selbst verkauft und es nicht bereut, aber es war mehr Arbeit als gedacht.', 9, 0]] },
+  { id: 'q10', cat: 'finanz', a: 'spam', kiez: '', m: 50, t: 'Garantiert 12 % Rendite!!! Schreib mir privat', b: 'Exklusives Investment, nur heute.', up: 1, dn: 17, ans: [] }
+];
+const KB = [
+  { id: 'k1', cat: 'kaufen', t: 'Gutachter vor dem Altbaukauf: Wann es sich lohnt', from: 'q1', ex: 'murat', h: 212, p: ['Bei Altbauten ist ein unabhängiger Sachverständiger fast immer sinnvoll. Er prüft Feuchtigkeit, Dach, Leitungen und Heizung, also die Punkte, die später teuer werden können.', 'Der Termin sollte vor der Reservierung stattfinden. So kannst du Mängel noch in die Preisverhandlung einbringen.', 'Ergänzend lohnt der Blick in die Protokolle der Eigentümerversammlungen: Dort stehen geplante Sanierungen.'] },
+  { id: 'k2', cat: 'verkaufen', t: 'Checkliste: Unterlagen für den Privatverkauf einer Wohnung', from: 'q3', ex: 'nina', h: 184, p: ['Für eine Eigentumswohnung brauchst du in der Regel: Grundbuchauszug, Energieausweis, Teilungserklärung, Protokolle der Eigentümerversammlungen, Wirtschaftsplan und Hausgeldabrechnung, Wohnflächenberechnung und Grundrisse.', 'Vollständige Unterlagen wirken professionell und helfen Käufern, schneller eine Finanzierungszusage zu bekommen.', 'Der Energieausweis sollte vor dem Inserat vorliegen.'] },
+  { id: 'k3', cat: 'finanz', t: 'Wie viel Eigenkapital für den ersten Kauf?', from: 'q4', ex: 'jana', h: 167, p: ['Eine gängige Faustregel: Mindestens die Kaufnebenkosten sollten aus Eigenkapital gezahlt werden können.', 'Mehr Eigenkapital verbessert meist die Konditionen. Zusätzlich gehört eine Reserve für Unvorhergesehenes in die Planung.', 'Mehrere Finanzierungsangebote zu vergleichen, lohnt sich fast immer.'] },
+  { id: 'k4', cat: 'recht', t: 'Spekulationsfrist beim Verkauf einer vermieteten Wohnung', from: 'q5', ex: 'markus', h: 141, p: ['Bei privat vermieteten Immobilien gilt in der Regel eine Spekulationsfrist von zehn Jahren zwischen Kauf und Verkauf.', 'Wird vorher verkauft, ist der Gewinn grundsätzlich steuerpflichtig. Es gibt Ausnahmen, etwa bei Eigennutzung.', 'Vor dem Verkauf lohnt sich eine Beratung für den Einzelfall.'] }
+].concat(ART.map((a, i) => ({ id: 'r' + i, cat: ['mieten', 'kaufen', 'verkaufen', 'vermieten'][i], t: a[0], from: null, ex: ['sabine', 'murat', 'nina', 'thomas'][i], h: 90 + i * 17, p: a[2] })));
+const DAY = 864e5;
+const T0 = (() => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); })();
+const at = (d, h, m) => new Date(T0 + d * DAY + (h * 60 + (m || 0)) * 6e4);
+const EVENTS = [
+  { id: 'e0', type: 'tre', t: 'Vermieter-Stammtisch Bornheim', d: at(1, 19), host: 'lena', where: 'Vor Ort in Bornheim', base: 14, desc: 'Lockere Runde für private Vermieter: Erfahrungen austauschen, Fragen stellen, Leute aus dem Viertel kennenlernen.' },
+  { id: 'e1', type: 'spr', t: 'Live-Sprechstunde Mietrecht', d: at(2, 18), host: 'sabine', where: 'Online', base: 22, seats: 30, desc: 'Fragen zu Mietvertrag, Nebenkosten, Mieterhöhung und Auszug. Fragen können vorab eingereicht werden.' },
+  { id: 'e2', type: 'spr', t: 'Sprechstunde: Was ist meine Immobilie wert?', d: at(5, 17), host: 'murat', where: 'Online', base: 17, seats: 25, desc: 'Wie Wertermittlung funktioniert und worauf es bei der Preisfindung ankommt.' },
+  { id: 'e3', type: 'web', t: 'Baufinanzierung verstehen: Zinsbindung, Tilgung, Förderung', d: at(6, 19), host: 'jana', where: 'Webinar', base: 64, org: 'Finanzdienstleister', desc: 'Ein verständlicher Überblick für alle, die zum ersten Mal kaufen.' },
+  { id: 'e4', type: 'spr', t: 'Sprechstunde Verkaufen ohne Makler', d: at(8, 12), host: 'nina', where: 'Online', base: 19, seats: 30, desc: 'Von der Preisfindung bis zum Notartermin: Eure Fragen zum Privatverkauf.' },
+  { id: 'e5', type: 'web', t: 'Verkaufen ohne Makler: der Fahrplan', d: at(9, 18, 30), host: 'nina', where: 'Webinar', base: 81, org: 'FAIRkaufswerkstatt', desc: 'Schritt für Schritt durch den Privatverkauf, mit Checklisten zum Mitnehmen.' },
+  { id: 'e6', type: 'tre', t: 'Käufer-Runde Frankfurt (online)', d: at(11, 19), host: 'kai', where: 'Online', base: 11, desc: 'Käufer tauschen sich aus: Besichtigungen, Finanzierung, Verhandlung.' },
+  { id: 'e7', type: 'web', t: 'Steuern rund um die vermietete Immobilie', d: at(13, 18), host: 'markus', where: 'Webinar', base: 47, org: 'Steuerberatung', desc: 'Werbungskosten, Abschreibung und was beim Verkauf zu beachten ist.' },
+  { id: 'e8', type: 'spr', t: 'Sprechstunde Finanzierung', d: at(15, 17), host: 'jana', where: 'Online', base: 15, seats: 25, desc: 'Eure Fragen zu Eigenkapital, Konditionen und Förderung.' },
+  { id: 'e9', type: 'web', t: 'Energieausweis und Sanierung: Was Eigentümer wissen sollten', d: at(17, 19), host: 'elena', where: 'Webinar', base: 38, org: 'Energieberatung', desc: 'Pflichten, Möglichkeiten und typische Fragen rund um die energetische Sanierung.' },
+  { id: 'e10', type: 'web', t: 'Mieterauswahl fair gestalten', d: at(-12, 19), host: 'thomas', where: 'Aufzeichnung', base: 52, org: 'Hausverwaltung', rec: 1, desc: 'Wie Vermieter fair und sorgfältig auswählen.' }
+];
+const TYPEN = { spr: ['Sprechstunde', 't-spr', '#236E6D'], web: ['Webinar', 't-web', '#5E3A87'], tre: ['Treffen', 't-tre', '#4A6FA5'] };
+const NEWS = [
+  { kw: 'diese Woche', m: 240, items: ['Bauzinsen: Was Käufer gerade beobachten sollten', 'Neue Runde bei Förderprogrammen für energetische Sanierung angekündigt', 'Mietspiegel: Mehrere Großstädte veröffentlichen neue Zahlen', 'Grundsteuer: Erste Erfahrungen mit den neuen Bescheiden'] },
+  { kw: 'letzte Woche', m: 10320, items: ['Wohnungsbau: Genehmigungszahlen im Überblick', 'Energieausweis: Was beim Verkauf Pflicht ist', 'Nebenkosten: Warum Heizkosten weiter Thema bleiben', 'Kaufnebenkosten: Unterschiede zwischen den Bundesländern'] },
+  { kw: 'vor zwei Wochen', m: 20400, items: ['Eigentümerversammlungen: Was zum Jahresende ansteht', 'Studie: Wie lange die Wohnungssuche in Großstädten dauert', 'Tipps zur Heizperiode für Vermieter und Mieter', 'Privatverkauf: Häufige Fehler bei der Preisfindung'] }
+];
+const DMS = {
+  sabine: [['in', 'Hallo! Danke für deine Frage in der Sprechstunde. Wenn du magst, schick mir die Klausel als Text, dann schaue ich sie mir an.'], ['out', 'Super, danke! Ich suche sie raus.']],
+  lena: [['in', 'Hey, kommst du Donnerstag auch zum Vermieter-Stammtisch?'], ['in', 'Wir sind diesmal im Café an der Ecke.']],
+  team: [['in', 'Willkommen bei roofmates! Stell deine erste Frage, stimm über gute Antworten ab und schau in den Community-Kalender. Viel Spaß in der Nachbarschaft.']]
+};
+const AUTO = { sabine: 'Danke, ich melde mich, sobald ich es mir angesehen habe.', lena: 'Cool, bis Donnerstag!', team: 'Danke für deine Nachricht! Das Team antwortet in der Regel innerhalb eines Tages.', murat: 'Danke für deine Nachricht, ich antworte dir heute Abend.', nina: 'Gerne! Lass uns das in der nächsten Sprechstunde gemeinsam anschauen.', jana: 'Danke! Ich schaue es mir an.', kai: 'Hi! Klar, gerne.', petra: 'Hallo, gerne helfe ich weiter.' };
+const BADGES = [
+  ['Willkommen', 'Profil angelegt', (st) => true, '#4A6FA5'],
+  ['Erste Frage', 'Eine Frage gestellt', (st) => st.posts >= 1, '#4A6FA5'],
+  ['Helfer', 'Erste Antwort geschrieben', (st) => st.answers >= 1, '#236E6D'],
+  ['Mitbestimmer', '10 Beiträge bewertet', (st) => st.votes >= 10, '#236E6D'],
+  ['Stammgast', '3 Termine zugesagt', (st) => st.rsvps >= 3, '#5E3A87'],
+  ['Kiez-Kenner', '25 hilfreiche Antworten im Kiez', (st) => false, '#5E3A87'],
+  ['Ratgeber-Autor', 'Eine Antwort wurde Wissensartikel', (st) => false, '#182848'],
+  ['FAIRkauf-Empfehlung', 'Von der FAIRkaufswerkstatt ausgezeichnet', (st) => false, '#236E6D']
+];
+function feedItems() { return FEED.concat((S.fposts || []).map((p, i) => Object.assign({ id: 'u' + i, a: 'me', up: 0, dn: 0, ans: [], m: 0 }, p))); }
+function postById(id) { return feedItems().find((p) => p.id === id); }
+const pScore = (p) => p.up - p.dn + (S.fv[p.id] || 0);
+function answersOf(p) { return p.ans.map((a, i) => ({ k: p.id + '|' + i, a: a[0], text: a[1], up: a[2], dn: a[3], best: !!a[4] })).concat(((S.fans || {})[p.id] || []).map((t, i) => ({ k: p.id + '|m' + i, a: 'me', text: t, up: 0, dn: 0, best: false }))); }
+const aScore = (x) => x.up - x.dn + (S.av[x.k] || 0);
+function voteBox(id, score, kind, horiz) { const v = (kind === 'a' ? S.av : S.fv)[id] || 0; return '<div class="vote' + (horiz ? ' h' : '') + '"><button class="up ' + (v > 0 ? 'on' : '') + '" data-act="v" data-kind="' + kind + '" data-id="' + esc(id) + '" data-d="1" aria-label="Zustimmen" aria-pressed="' + (v > 0) + '">' + ico('up', 20, 1) + '</button><b aria-label="Bewertung ' + score + '">' + score + '</b><button class="dn ' + (v < 0 ? 'on' : '') + '" data-act="v" data-kind="' + kind + '" data-id="' + esc(id) + '" data-d="-1" aria-label="Ablehnen" aria-pressed="' + (v < 0) + '">' + ico('dn', 20, 1) + '</button></div>'; }
+function postCard(p) {
+  const sc = pScore(p), ansL = answersOf(p), hidden = sc <= -5 && !S.shown[p.id];
+  if (hidden) return '<div class="post hidden"><div class="pbody"><div class="pmeta">Ein Beitrag wurde wegen vieler negativer Bewertungen ausgeblendet (' + sc + ').</div><div class="pact"><button data-act="showhidden" data-id="' + p.id + '">Trotzdem anzeigen</button></div></div></div>';
+  const top = ansL.slice().sort((x, y) => aScore(y) - aScore(x))[0];
+  const ex = top && PEOPLE[top.a] && PEOPLE[top.a][4] ? top : ansL.find((x) => PEOPLE[x.a] && PEOPLE[x.a][4]);
+  const ev = p.ev && EVENTS.find((e) => e.id === p.ev);
+  const mk = !!S.marks[p.id];
+  return '<article class="post ' + (p.type === 'news' ? 'news' : '') + '">' + voteBox(p.id, sc, 'p') + '<div class="pbody"><div class="pmeta">' + avatar(p.a, 26) + who(p.a) + '<span>· ' + (p.a === 'me' ? 'gerade eben' : ago(p.m)) + '</span></div><div class="pmeta" style="margin-top:6px"><span class="badge b-cat">' + (p.type === 'news' ? 'News' : p.type === 'event' ? 'Termin' : CATN[p.cat]) + '</span>' + (p.kiez ? '<span class="badge b-kiez">' + esc(p.kiez) + '</span>' : '') + (p.art ? '<span class="badge" style="background:#EEE7F6;color:#5E3A87">In der Wissensdatenbank</span>' : '') + '</div><button class="ptitle" data-act="' + (p.type === 'news' ? 'go' : 'fopen') + '" data-v="news" data-id="' + p.id + '">' + esc(p.t) + '</button><p class="ptext">' + esc(p.b) + '</p>' + (ev ? '<div class="expbox" style="background:#F4F0F9;border-color:#D9CCEB;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><span><b>' + fmtD(ev.d) + '</b> · ' + esc(ev.where) + '</span>' + rsvpBtns(ev) + '</div>' : '') + (ex ? '<div class="expbox"><div class="pmeta">' + who(ex.a) + '</div><div style="margin-top:4px">' + esc(ex.text.slice(0, 170)) + (ex.text.length > 170 ? ' …' : '') + '</div></div>' : '') + '<div class="pact">' + (p.type === 'news' ? '<button data-act="go" data-v="news">' + ico('news', 18) + 'Zum News-Channel</button>' : '<button data-act="fopen" data-id="' + p.id + '">' + ico('com', 18) + ansL.length + ' Antworten</button>') + '<button class="' + (mk ? 'on' : '') + '" data-act="mark" data-id="' + p.id + '" aria-pressed="' + mk + '">' + ico('mark', 18, mk) + (mk ? 'Gemerkt' : 'Merken') + '</button><button data-act="share">' + ico('share', 18) + 'Teilen</button></div></div></article>';
+}
+const fmtD = (d) => d.toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' }) + ' · ' + d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr';
+function rsvpBtns(e) { const r = S.rsvp[e.id]; if (e.rec) return '<button class="btn out sm" data-act="toast" data-msg="Die Aufzeichnung startet in der echten Version hier.">Aufzeichnung ansehen</button>'; return '<div class="rsvp"><button class="btn sm ' + (r === 'yes' ? 'pe' : 'gh') + '" data-act="rsvp" data-id="' + e.id + '" data-v="yes" aria-pressed="' + (r === 'yes') + '">' + (r === 'yes' ? 'Ich bin dabei ✓' : e.type === 'spr' ? 'Kostenlos anmelden' : 'Ich bin dabei') + '</button><button class="btn sm ' + (r === 'no' ? '' : 'gh') + '" data-act="rsvp" data-id="' + e.id + '" data-v="no" aria-pressed="' + (r === 'no') + '"' + (r === 'no' ? ' style="background:#5B6070;border-color:#5B6070"' : '') + '>Nicht dabei</button></div>'; }
+const goingOf = (e) => e.base + (S.rsvp[e.id] === 'yes' ? 1 : 0);
+function evRow(e, full, mini) { const ty = TYPEN[e.type]; const p = PEOPLE[e.host]; return '<div class="ev"><div class="evdate ' + ty[1] + '"><small>' + e.d.toLocaleDateString('de-DE', { month: 'short' }).replace('.', '') + '</small><b>' + e.d.getDate() + '</b></div><div style="flex:1;min-width:0"><div class="pmeta"><span class="badge ' + ty[1] + '">' + ty[0] + '</span><span>' + fmtD(e.d) + '</span></div><div style="font-weight:600;margin-top:4px">' + esc(e.t) + '</div><div class="pmeta" style="margin-top:2px">mit ' + esc(p[0]) + (p[4] && !mini ? ' ' + verB : '') + (e.org ? ' · ' + esc(e.org) : '') + ' · ' + esc(e.where) + '</div>' + (full ? '<p class="ptext" style="margin-top:6px">' + esc(e.desc) + '</p>' : '') + '<div style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:8px">' + (mini ? (S.rsvp[e.id] === 'yes' ? '<span class="badge b-ver">Du bist dabei</span>' : '<button class="btn gh sm" data-act="rsvp" data-id="' + e.id + '" data-v="yes">' + (e.type === 'spr' ? 'Anmelden' : 'Dabei sein') + '</button>') : rsvpBtns(e)) + (e.rec ? '' : '<span class="small">' + goingOf(e) + ' dabei' + (e.seats ? ' · noch ' + Math.max(0, e.seats - goingOf(e)) + ' Plätze' : '') + '</span>') + '</div></div></div>'; }
+const upcoming = () => EVENTS.filter((e) => !e.rec && e.d.getTime() >= T0).sort((a, b) => a.d - b.d);
+
+function vFeed() {
+  let items = feedItems();
+  if (S.fcat !== 'alle') items = items.filter((p) => p.cat === S.fcat);
+  if (S.fsort === 'neu') items.sort((a, b) => a.m - b.m);
+  else if (S.fsort === 'offen') items = items.filter((p) => !p.type && answersOf(p).length === 0).sort((a, b) => a.m - b.m);
+  else items.sort((a, b) => pScore(b) - pScore(a) || a.m - b.m);
+  return '<div class="pagehead"><div><h1>Startseite</h1><p>Fragen, Antworten und Neuigkeiten rund um Kaufen, Verkaufen, Mieten und Vermieten. Was die Community gut findet, steht oben.</p></div></div>' +
+    '<form class="composer" id="feedForm">' + avatar('me') + '<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px"><input class="ct" id="qTitle" maxlength="140" placeholder="Was möchtest du wissen?" aria-label="Deine Frage"><textarea id="qBody" placeholder="Beschreibe deine Situation (optional)" aria-label="Details"></textarea><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between"><div style="display:flex;flex-wrap:wrap;gap:8px"><select id="qCat" aria-label="Kategorie">' + CATS.slice(1).map((c) => '<option value="' + c[0] + '">' + c[1] + '</option>').join('') + '</select><select id="qKiez" aria-label="Kiez"><option value="">Ohne Kiez</option><option>' + esc(nameOf(curK())) + (S.viertel ? ', Frankfurt' : '') + '</option></select></div><button class="btn sl" type="submit">Frage posten</button></div></div></form>' +
+    '<div class="sorttabs" role="tablist">' + [['top', 'Beliebt'], ['neu', 'Neu'], ['offen', 'Unbeantwortet']].map((s) => '<button role="tab" class="' + (S.fsort === s[0] ? 'on' : '') + '" aria-selected="' + (S.fsort === s[0]) + '" data-act="fsort" data-k="' + s[0] + '">' + s[1] + '</button>').join('') + '</div>' +
+    '<div class="chips" aria-label="Kategorien">' + CATS.map((c) => '<button class="chip ' + (S.fcat === c[0] ? 'on' : '') + '" data-act="fcat" data-k="' + c[0] + '" aria-pressed="' + (S.fcat === c[0]) + '">' + c[1] + '</button>').join('') + '</div>' +
+    (items.length ? items.map(postCard).join('') : '<div class="rcard"><b>Hier ist alles beantwortet.</b><p class="small" style="margin:4px 0 0">Stell selbst eine Frage oder schau in eine andere Kategorie.</p></div>');
+}
+function vFrage() {
+  const p = S.fpost && postById(S.fpost);
+  if (!p) { location.hash = 'feed'; return ''; }
+  const ansL = answersOf(p).sort((x, y) => aScore(y) - aScore(x));
+  const kb = p.art && KB.find((k) => k.id === p.art);
+  const aHtml = ansL.map((x) => { const e = PEOPLE[x.a] && PEOPLE[x.a][4]; const sc = aScore(x); return '<div class="ans ' + (e ? 'exp' : '') + '">' + voteBox(x.k, sc, 'a') + '<div class="pbody"><div class="pmeta">' + avatar(x.a, 30) + who(x.a) + (x.best ? '<span class="badge" style="background:#182848;color:#fff">Beste Antwort</span>' : '') + '</div>' + (e ? '<div class="small" style="margin-top:4px;color:#1B5756;font-weight:600">' + esc(PEOPLE[x.a][2]) + '</div>' : '') + '<p class="ptext" style="margin-top:8px">' + esc(x.text) + '</p><div class="pact"><button data-act="dmto" data-v="' + x.a + '"' + (x.a === 'me' ? ' hidden' : '') + '>' + ico('msg', 18) + 'Nachricht</button><button data-act="share">' + ico('share', 18) + 'Teilen</button></div></div></div>'; }).join('');
+  return '<button class="back" data-act="go" data-v="feed">← Zurück zur Startseite</button><article class="post" style="padding:20px">' + voteBox(p.id, pScore(p), 'p') + '<div class="pbody"><div class="pmeta">' + avatar(p.a, 30) + who(p.a) + '<span>· ' + (p.a === 'me' ? 'gerade eben' : ago(p.m)) + '</span></div><div class="pmeta" style="margin-top:6px"><span class="badge b-cat">' + CATN[p.cat] + '</span>' + (p.kiez ? '<span class="badge b-kiez">' + esc(p.kiez) + '</span>' : '') + '</div><h1 style="margin:10px 0 0;font-family:Archivo,Inter,sans-serif;font-size:clamp(24px,3vw,32px);line-height:1.15;font-weight:800">' + esc(p.t) + '</h1><p class="ptext" style="font-size:16px;margin-top:10px">' + esc(p.b) + '</p></div></article>' +
+    (kb ? '<div class="expbox" style="background:#F4F0F9;border-color:#D9CCEB;margin:0 0 10px;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center"><span>Die beste Antwort wurde zum Wissensartikel: <b>' + esc(kb.t) + '</b></span><button class="btn sm out" data-act="art" data-id="' + kb.id + '">Artikel lesen</button></div>' : '') +
+    '<div class="pagehead" style="margin:18px 0 0"><h2 style="margin:0;font-size:20px">' + ansL.length + ' Antworten</h2><span class="small">Sortiert nach Zustimmung</span></div>' + aHtml +
+    '<form class="composer" id="fansForm" style="margin-top:14px">' + avatar('me') + '<div style="flex:1;display:flex;flex-direction:column;gap:8px"><textarea id="fansIn" placeholder="Deine Antwort …" aria-label="Deine Antwort"></textarea><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><span class="small">Sachlich bleiben. Antworten sind keine Rechtsberatung.</span><button class="btn sl" type="submit">Antworten</button></div></div></form>';
+}
+function vExperten() {
+  const exps = Object.keys(PEOPLE).filter((k) => PEOPLE[k][4]);
+  const spr = upcoming().filter((e) => e.type === 'spr');
+  return '<div class="pagehead"><div><h1>Frag den Experten</h1><p>Geprüfte Profis der FAIRkaufswerkstatt beantworten eure Fragen, im Forum und live in kostenlosen Sprechstunden. Ihre Beiträge erkennst du an der Farbe und am Verifizierungszeichen.</p></div></div>' +
+    '<section class="rcard"><h3>Nächste Live-Sprechstunden</h3><p class="small" style="margin:0 0 6px">Kostenlos, online. Nach der Anmeldung steht der Termin in deinem Community-Kalender.</p>' + spr.map((e) => evRow(e, true)).join('') + '</section>' +
+    '<h2 style="font-size:20px;margin:22px 0 10px">Unsere verifizierten Experten</h2><div class="kb">' + exps.map((k, i) => { const p = PEOPLE[k]; return '<div class="rcard" style="border-color:#BFDCDA;background:#F7FBFA"><div style="display:flex;gap:12px;align-items:center">' + avatar(k, 48) + '<div style="min-width:0"><div style="font-weight:700;font-size:16px">' + esc(p[0]) + '</div><div class="small">' + esc(p[2]) + '</div></div></div><div style="margin-top:10px">' + verB + '</div><div class="small" style="margin-top:8px">' + (40 + i * 23) + ' Antworten · ' + (92 + i % 6) + ' % hilfreich bewertet</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn sl sm" data-act="askexp" data-v="' + k + '">Frage stellen</button><button class="btn gh sm" data-act="dmto" data-v="' + k + '">Nachricht</button></div></div>'; }).join('') + '</div>' +
+    '<p class="small" style="margin-top:16px">Experten werden von der FAIRkaufswerkstatt geprüft und verifiziert. Ihre Antworten ersetzen keine individuelle Rechts- oder Steuerberatung.</p>';
+}
+function vWebinare() {
+  const up = upcoming().filter((e) => e.type === 'web'), rec = EVENTS.filter((e) => e.rec);
+  return '<div class="pagehead"><div><h1>Webinare</h1><p>Branchenprofis und Finanzdienstleister erklären die großen Themen: Finanzierung, Steuern, Verkauf und Sanierung. Mit einem Klick bist du dabei, der Termin landet im Community-Kalender.</p></div></div><section class="rcard"><h3>Demnächst</h3>' + up.map((e) => evRow(e, true)).join('') + '</section><section class="rcard" style="margin-top:16px"><h3>Aufzeichnungen</h3>' + rec.map((e) => evRow(e, true)).join('') + '</section>';
+}
+function vKalender() {
+  const base = new Date(T0); base.setDate(1); base.setMonth(base.getMonth() + (S.calM || 0));
+  const y = base.getFullYear(), mo = base.getMonth();
+  const first = new Date(y, mo, 1), start = new Date(first); start.setDate(1 - ((first.getDay() + 6) % 7));
+  const fil = S.calF || 'alle';
+  const evs = EVENTS.filter((e) => fil === 'alle' || e.type === fil);
+  const key = (d) => d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+  const selD = S.calD || key(new Date(T0));
+  let cells = '';
+  for (let i = 0; i < 42; i++) { const d = new Date(start); d.setDate(start.getDate() + i); const k = key(d); const de2 = evs.filter((e) => key(e.d) === k); cells += '<button class="' + (d.getMonth() !== mo ? 'out ' : '') + (d.getTime() === T0 ? 'today ' : '') + (k === selD ? 'sel' : '') + '" data-act="calday" data-k="' + k + '" aria-label="' + d.toLocaleDateString('de-DE') + ', ' + de2.length + ' Termine"><span style="font-weight:600">' + d.getDate() + '</span><span class="dots">' + de2.map((e) => '<i style="background:' + TYPEN[e.type][2] + '"></i>').join('') + '</span></button>'; }
+  const dayEvs = evs.filter((e) => key(e.d) === selD).sort((a, b) => a.d - b.d);
+  const selDate = new Date(selD.split('-')[0], selD.split('-')[1] - 1, selD.split('-')[2]);
+  const mine = EVENTS.filter((e) => S.rsvp[e.id] === 'yes').sort((a, b) => a.d - b.d);
+  return '<div class="pagehead"><div><h1>Community-Kalender</h1><p>Ein Kalender für alle: Sprechstunden, Webinare und Treffen. Sag zu oder ab, alle sehen dieselben Termine.</p></div></div>' +
+    '<div class="chips">' + [['alle', 'Alle Termine'], ['spr', 'Sprechstunden'], ['web', 'Webinare'], ['tre', 'Treffen']].map((f) => '<button class="chip ' + (fil === f[0] ? 'on' : '') + '" data-act="calf" data-k="' + f[0] + '" aria-pressed="' + (fil === f[0]) + '">' + f[1] + '</button>').join('') + '</div>' +
+    '<div class="rcard"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px"><button class="btn gh sm" data-act="calm" data-d="-1" aria-label="Voriger Monat">←</button><b style="font-size:18px">' + base.toLocaleDateString('de-DE', { month: 'long', year: 'numeric' }) + '</b><button class="btn gh sm" data-act="calm" data-d="1" aria-label="Nächster Monat">→</button></div><div class="cal">' + ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map((d) => '<div class="dow">' + d + '</div>').join('') + cells + '</div><div class="pmeta" style="margin-top:10px;gap:12px">' + Object.keys(TYPEN).map((k) => '<span style="display:inline-flex;align-items:center;gap:5px"><i style="width:10px;height:10px;border-radius:50%;background:' + TYPEN[k][2] + ';display:inline-block"></i>' + TYPEN[k][0] + '</span>').join('') + '</div></div>' +
+    '<section class="rcard" style="margin-top:16px"><h3>' + selDate.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' }) + '</h3>' + (dayEvs.length ? dayEvs.map((e) => evRow(e, true)).join('') : '<p class="small" style="margin:0">An diesem Tag ist nichts geplant.</p>') + '</section>' +
+    '<section class="rcard" style="margin-top:16px"><h3>Meine Termine</h3>' + (mine.length ? mine.map((e) => evRow(e)).join('') : '<p class="small" style="margin:0">Du hast noch keinem Termin zugesagt.</p>') + '</section>';
+}
+function vWissen() {
+  const q = (S.kbq || '').toLowerCase(), c = S.kbc || 'alle';
+  const list = KB.filter((k) => (c === 'alle' || k.cat === c) && (!q || (k.t + ' ' + k.p.join(' ')).toLowerCase().indexOf(q) >= 0));
+  const cand = FEED.filter((p) => !p.art && !p.type).map((p) => ({ p, a: answersOf(p).sort((x, y) => aScore(y) - aScore(x))[0] })).filter((x) => x.a && aScore(x.a) >= 10).slice(0, 3);
+  return '<div class="pagehead"><div><h1>Wissensdatenbank</h1><p>Aus den besten Antworten werden Ratgeberartikel. Wenn eine Antwort viel Zustimmung bekommt und von einem Experten bestätigt ist, wird sie hier zum Artikel.</p></div></div>' +
+    '<input class="search" id="kbSearch" type="search" placeholder="Wissen durchsuchen, z. B. Nebenkosten, Gutachter, Eigenkapital" value="' + esc(S.kbq || '') + '" aria-label="Wissen durchsuchen">' +
+    '<div class="chips" style="margin-top:12px">' + CATS.filter((x) => x[0] !== 'kiez').map((x) => '<button class="chip ' + (c === x[0] ? 'on' : '') + '" data-act="kbc" data-k="' + x[0] + '" aria-pressed="' + (c === x[0]) + '">' + x[1] + '</button>').join('') + '</div>' +
+    '<div class="kb" id="kbList">' + kbCards(list) + '</div>' +
+    '<section class="rcard" style="margin-top:20px"><h3>Bald im Wissen</h3><p class="small" style="margin:0 0 8px">Diese Antworten haben viel Zustimmung bekommen und werden gerade zu Artikeln aufbereitet.</p>' + cand.map((x) => '<div class="ev"><div style="flex:1"><button class="ptitle" style="margin:0" data-act="fopen" data-id="' + x.p.id + '">' + esc(x.p.t) + '</button><div class="pmeta" style="margin-top:4px">Beste Antwort von ' + who(x.a.a) + ' · ' + aScore(x.a) + ' Zustimmungen</div></div></div>').join('') + '</section>' +
+    '<div class="kb" style="margin-top:16px"><a class="rcard" href="#erfahrungen" style="text-decoration:none;color:var(--ink)"><b>' + ico('book', 18) + ' Erfahrungsberichte</b><p class="small" style="margin:6px 0 0">Wie Kauf, Verkauf und Vermietung bei anderen wirklich gelaufen sind.</p></a><a class="rcard" href="#rechner" style="text-decoration:none;color:var(--ink)"><b>' + ico('calc', 18) + ' Kaufnebenkosten-Rechner</b><p class="small" style="margin:6px 0 0">Grunderwerbsteuer, Notar und Makler nach Bundesland.</p></a></div>';
+}
+function kbCards(list) { return list.length ? list.map((k) => '<button class="item" data-act="art" data-id="' + k.id + '"><div class="pmeta"><span class="badge b-cat">' + CATN[k.cat] + '</span><span>' + k.h + ' fanden das hilfreich</span></div><div style="font-family:Archivo,Inter,sans-serif;font-weight:600;font-size:18px;line-height:1.25">' + esc(k.t) + '</div><div class="small">' + esc(k.p[0].slice(0, 110)) + ' …</div><div class="pmeta">Geprüft von ' + esc(PEOPLE[k.ex][0]) + ' ' + verB + '</div></button>').join('') : '<p class="small">Nichts gefunden. Stell die Frage doch im Feed!</p>'; }
+function vArtikel() {
+  const k = KB.find((x) => x.id === S.art);
+  if (!k) { location.hash = 'wissen'; return ''; }
+  const src = k.from && postById(k.from); const h = S.kbh[k.id];
+  return '<button class="back" data-act="go" data-v="wissen">← Zurück zur Wissensdatenbank</button><article class="rcard" style="padding:24px"><div class="pmeta"><span class="badge b-cat">' + CATN[k.cat] + '</span><span>Wissensartikel</span></div><h1 style="margin:10px 0 0;font-family:Archivo,Inter,sans-serif;font-size:clamp(26px,3.4vw,36px);line-height:1.12;font-weight:800">' + esc(k.t) + '</h1><div class="expbox" style="margin:14px 0"><div class="pmeta">' + avatar(k.ex, 30) + who(k.ex) + '</div><div class="small" style="margin-top:4px">Fachlich geprüft' + (src ? '. Entstanden aus der Frage von <b>' + esc(PEOPLE[src.a][0]) + '</b>' : '') + '</div></div>' + k.p.map((x) => '<p style="margin:0 0 12px;font-size:17px">' + esc(x) + '</p>').join('') + '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px;border-top:1px solid var(--line2);padding-top:14px"><span style="font-weight:600">War das hilfreich?</span><button class="btn sm ' + (h === 1 ? 'pe' : 'gh') + '" data-act="kbh" data-id="' + k.id + '" data-v="1">Ja · ' + (k.h + (h === 1 ? 1 : 0)) + '</button><button class="btn sm gh" data-act="kbh" data-id="' + k.id + '" data-v="-1"' + (h === -1 ? ' style="background:#5B6070;color:#fff;border-color:#5B6070"' : '') + '>Nein</button>' + (src ? '<button class="btn sm out" data-act="fopen" data-id="' + src.id + '">Zur Original-Diskussion</button>' : '') + '</div></article>';
+}
+function vNews() {
+  const f = !!S.newsFollow;
+  return '<div class="chanhead"><div style="display:flex;gap:14px;align-items:center">' + '<span class="av2" style="width:58px;height:58px;background:#B9A6D3;color:#182848;font-size:18px">rm</span><div><h1 style="margin:0;font-family:Archivo,Inter,sans-serif;font-weight:800;font-size:24px">roofmates News</h1><div style="color:#C5CEDD;font-size:14px">@roofmates_news · Jede Woche die wichtigsten Immo-News, kurz erklärt</div><div style="color:#C5CEDD;font-size:13px;margin-top:4px">' + de(4280 + (f ? 1 : 0)) + ' Follower</div></div></div><button class="btn ' + (f ? 'pe' : 'la') + '" data-act="newsfollow" aria-pressed="' + f + '">' + (f ? 'Du folgst ✓' : 'Folgen') + '</button></div>' +
+    '<p class="small" style="margin:12px 0">Prototyp: Die Meldungen sind Platzhalter. In der echten Version stammen sie aus redaktionellen Quellen und sind verlinkt.</p>' +
+    NEWS.map((n, i) => { const id = 'news' + i; const l = !!S.nlike[id]; return '<article class="post news"><div class="pbody"><div class="pmeta">' + avatar('news', 30) + who('news') + '<span>· ' + ago(n.m) + '</span></div><h2 style="margin:10px 0 6px;font-size:20px">Die Immo-News der Woche (' + n.kw + ')</h2><ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px">' + n.items.map((it) => '<li><b>' + esc(it) + '</b> <span class="small">· Beispielmeldung</span></li>').join('') + '</ol><div class="pact"><button class="' + (l ? 'on' : '') + '" data-act="nlike" data-id="' + id + '" aria-pressed="' + l + '">' + ico('up', 18, 1) + (120 - i * 31 + (l ? 1 : 0)) + ' gefällt das</button><button data-act="newsdisc" data-i="' + i + '">' + ico('com', 18) + 'Im Feed diskutieren</button><button data-act="share">' + ico('share', 18) + 'Teilen</button></div></div></article>'; }).join('');
+}
+function vNachrichten() {
+  const conv = Object.assign({}, DMS, S.dm || {});
+  const ids = Object.keys(conv);
+  const cur = S.dmc && conv[S.dmc] ? S.dmc : null;
+  const list = ids.map((k) => { const m = conv[k]; const last = m[m.length - 1]; const p = PEOPLE[k]; return '<button class="' + (k === cur ? 'on' : '') + '" data-act="dmopen" data-v="' + k + '">' + avatar(k, 40) + '<div style="min-width:0;flex:1"><div style="font-weight:600;display:flex;gap:6px;align-items:center">' + esc(p[0]) + (p[4] ? ' <svg width="14" height="14" viewBox="0 0 16 16" aria-label="verifiziert"><circle cx="8" cy="8" r="8" fill="#236E6D"/><path d="M4.5 8.3 7 10.7 11.8 5.5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>' : '') + '</div><div class="small" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + (last ? (last[0] === 'out' ? 'Du: ' : '') + esc(last[1]) : 'Neue Unterhaltung') + '</div></div></button>'; }).join('');
+  const chat = cur ? '<div class="dmh"><button class="back" data-act="dmopen" data-v="" style="min-height:36px;padding:0" aria-label="Zurück zur Liste">←</button>' + avatar(cur, 36) + '<div><div class="pmeta">' + who(cur) + '</div><div class="small">' + esc(PEOPLE[cur][2]) + '</div></div></div><div class="dmb" id="dmb">' + conv[cur].map((m) => '<div class="msg ' + m[0] + '">' + esc(m[1]) + '</div>').join('') + '</div><form class="dmf" id="dmForm"><input id="dmIn" placeholder="Nachricht schreiben …" aria-label="Nachricht" autocomplete="off"><button class="btn sl" type="submit">Senden</button></form>' : '<div style="padding:40px;text-align:center;color:var(--mute)"><b style="color:var(--ink)">Wähle eine Unterhaltung</b><p class="small">oder schreib jemandem neu, z. B. einem Experten.</p></div>';
+  return '<div class="pagehead"><div><h1>Nachrichten</h1><p>Private Nachrichten an andere Mitglieder und Experten.</p></div><button class="btn sl" data-act="dmnew">Neue Nachricht</button></div><div class="dm ' + (cur ? 'open' : '') + '"><div class="dml">' + list + '</div><div class="dmc">' + chat + '</div></div>';
+}
+function myStats() { const st = { posts: (S.fposts || []).length + Object.values(S.posts || {}).reduce((a, b) => a + b.length, 0), answers: Object.values(S.fans || {}).reduce((a, b) => a + b.length, 0) + Object.values(S.answers || {}).reduce((a, b) => a + b.length, 0), votes: Object.values(S.fv).filter(Boolean).length + Object.values(S.av).filter(Boolean).length + Object.values(S.helpful || {}).filter(Boolean).length, rsvps: Object.values(S.rsvp).filter((x) => x === 'yes').length }; st.points = 20 + st.posts * 5 + st.answers * 10 + st.votes + st.rsvps * 5; return st; }
+const LEVELS = [[0, 'Neuling'], [50, 'Nachbar'], [150, 'Kiez-Kenner'], [400, 'Kiez-Profi'], [1000, 'Kiez-Legende']];
+function vProfil() {
+  const st = myStats(); let li = 0; LEVELS.forEach((l, i) => { if (st.points >= l[0]) li = i; });
+  const next = LEVELS[li + 1], pct = next ? Math.round((st.points - LEVELS[li][0]) / (next[0] - LEVELS[li][0]) * 100) : 100;
+  const mineQ = feedItems().filter((p) => p.a === 'me'), marked = feedItems().filter((p) => S.marks[p.id]);
+  return '<div class="rcard" style="padding:22px"><div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">' + avatar('me', 72) + '<div style="flex:1;min-width:200px"><h1 style="margin:0;font-family:Archivo,Inter,sans-serif;font-weight:800;font-size:26px">Dein Profil</h1><div class="small">@du · ' + esc(nameOf(curK())) + (S.viertel ? ', Frankfurt' : '') + ' · Gast im Prototyp</div></div><div style="text-align:right"><div class="kpi" style="font-size:34px">' + st.points + '</div><div class="small">Punkte</div></div></div><div style="margin-top:18px"><div style="display:flex;justify-content:space-between;font-weight:600"><span>Stufe: ' + LEVELS[li][1] + '</span><span class="small">' + (next ? 'noch ' + (next[0] - st.points) + ' Punkte bis ' + next[1] : 'Höchste Stufe') + '</span></div><div class="lvbar" style="margin-top:6px"><i style="width:' + pct + '%"></i></div></div><div class="kb" style="margin-top:16px;grid-template-columns:repeat(auto-fill,minmax(120px,1fr))">' + [['Fragen', st.posts], ['Antworten', st.answers], ['Bewertungen', st.votes], ['Zusagen', st.rsvps]].map((x) => '<div style="background:var(--off);border-radius:12px;padding:12px"><div class="kpi" style="font-size:24px">' + x[1] + '</div><div class="small">' + x[0] + '</div></div>').join('') + '</div></div>' +
+    '<h2 style="font-size:20px;margin:22px 0 10px">Abzeichen</h2><p class="small" style="margin:-4px 0 12px">Besondere Abzeichen werden von der FAIRkaufswerkstatt vergeben, z. B. für fachlich herausragende Antworten.</p><div class="badgegrid">' + BADGES.map((b) => { const ok = b[2](st); return '<div class="bdg ' + (ok ? '' : 'lock') + '"><div class="ico" style="background:' + b[3] + '"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 7 5-3 5 3-1.5-7"/></svg></div><div style="font-weight:700;font-size:14px">' + b[0] + '</div><div class="small">' + b[1] + '</div>' + (ok ? '' : '<div class="small" style="margin-top:4px">Noch gesperrt</div>') + '</div>'; }).join('') + '</div>' +
+    '<h2 style="font-size:20px;margin:22px 0 10px">Meine Fragen</h2>' + (mineQ.length ? mineQ.map(postCard).join('') : '<p class="small">Noch keine Fragen. <a href="#feed">Stell deine erste Frage</a>.</p>') +
+    '<h2 style="font-size:20px;margin:22px 0 10px">Gemerkt</h2>' + (marked.length ? marked.map(postCard).join('') : '<p class="small">Noch nichts gemerkt.</p>');
+}
+function vRail() {
+  const tops = ['lena', 'jonas', 'petra'];
+  return '<aside class="rail" aria-label="Seitenleiste"><div class="rcard"><h3>Nächste Termine</h3>' + upcoming().slice(0, 3).map((e) => evRow(e, false, true)).join('') + '<a href="#kalender" style="display:inline-block;margin-top:8px;font-weight:600;font-size:14px">Zum Community-Kalender →</a></div><div class="rcard" style="background:#EEF6F5;border-color:#BFDCDA"><h3>Frag den Experten</h3><p class="small" style="margin:0 0 10px">Verifizierte Profis der FAIRkaufswerkstatt beantworten deine Fragen, auch live in der Sprechstunde.</p><a class="btn pe sm" href="#experten">Zu den Experten</a></div><div class="rcard"><h3>Gerade gefragt</h3>' + ['#Nebenkosten', '#Eigenkapital', '#Privatverkauf', '#Mietspiegel', '#Grundsteuer'].map((t, i) => '<div class="ev" style="padding:8px 0"><div><b>' + t + '</b><div class="small">' + (48 - i * 7) + ' Beiträge diese Woche</div></div></div>').join('') + '</div><div class="rcard"><h3>Top-Helfer der Woche</h3>' + tops.map((k, i) => '<div class="ev" style="padding:8px 0;align-items:center">' + avatar(k, 34) + '<div style="flex:1"><div style="font-weight:600;font-size:14px">' + esc(PEOPLE[k][0]) + '</div><div class="small">' + (34 - i * 8) + ' hilfreiche Antworten</div></div></div>').join('') + '</div><p class="small" style="padding:0 4px">roofmates · Prototyp mit Beispieldaten. Experten verifiziert von der <a href="https://www.fairkaufswerkstatt.de/">FAIRkaufswerkstatt</a>.</p></aside>';
+}
+const NAV = [['feed', 'Startseite', 'feed'], ['kiezkarte', 'Kiezkarte', 'map'], ['experten', 'Frag den Experten', 'exp'], ['webinare', 'Webinare', 'web'], ['kalender', 'Kalender', 'cal'], ['wissen', 'Wissen', 'book'], ['news', 'Immo-News', 'news'], ['nachrichten', 'Nachrichten', 'msg'], ['profil', 'Profil', 'user']];
+const NAVOWN = { beitrag: 'kiezkarte', frage: 'feed', artikel: 'wissen', erfahrungen: 'wissen', rechner: 'wissen' };
+function shell(view, html) {
+  const own = NAVOWN[view] || view, wide = ['kiezkarte', 'beitrag', 'erfahrungen', 'rechner', 'nachrichten'].indexOf(view) >= 0;
+  const unread = S.dmRead ? 0 : 2;
+  const logo = '<a class="logo" href="#feed" aria-label="roofmates Startseite"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="2" width="26" height="26" rx="7" fill="#4A6FA5"/><path d="M8 16 15 9.5 22 16M10.5 14v7.5h9V14" fill="none" stroke="#B9A6D3" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b style="letter-spacing:-.01em">roof<span style="font-weight:500">mates</span></b></a>';
+  return '<div class="mtop">' + logo + '<div style="display:flex;gap:8px"><a class="btn sl sm" href="#feed" data-act="focusq">Frage stellen</a><button class="btn sm" data-act="login">Anmelden</button></div></div><div class="shell ' + (wide ? 'wide' : '') + '"><nav class="snav" aria-label="Hauptnavigation">' + logo + NAV.map((n) => '<a class="nl ' + (own === n[0] ? 'on' : '') + '" href="#' + n[0] + '"' + (own === n[0] ? ' aria-current="page"' : '') + '>' + ico(n[2], 22) + n[1] + (n[0] === 'nachrichten' && unread ? '<span class="cnt">' + unread + '</span>' : '') + '</a>').join('') + '<a class="btn sl" href="#feed" data-act="focusq" style="margin-top:12px">Frage stellen</a><button class="btn gh" data-act="login" style="margin-top:8px">Anmelden</button></nav><main class="mainc">' + html + '</main>' + (wide ? '' : vRail()) + '</div><nav class="bnav" aria-label="Navigation">' + NAV.map((n) => '<a class="' + (own === n[0] ? 'on' : '') + '" href="#' + n[0] + '">' + ico(n[2], 22) + n[1].replace('Frag den Experten', 'Experten') + '</a>').join('') + '</nav>';
+}
+Object.assign(ACT, {
+  v: (el) => { const st = el.dataset.kind === 'a' ? 'av' : 'fv'; const d = +el.dataset.d, id = el.dataset.id; const cur = S[st][id] || 0; S[st] = Object.assign({}, S[st], { [id]: cur === d ? 0 : d }); render(true); },
+  fsort: (el) => { S.fsort = el.dataset.k; render(true); },
+  fcat: (el) => { S.fcat = el.dataset.k; render(true); },
+  fopen: (el) => { S.fpost = el.dataset.id; if (location.hash === '#frage') render(false); else location.hash = 'frage'; },
+  mark: (el) => { S.marks = Object.assign({}, S.marks, { [el.dataset.id]: !S.marks[el.dataset.id] }); render(true); },
+  share: () => { try { navigator.clipboard.writeText(location.href).then(() => toast('Link kopiert'), () => toast('Link: ' + location.href)); } catch (e) { toast('Teilen ist im Prototyp nur angedeutet.'); } },
+  showhidden: (el) => { S.shown = Object.assign({}, S.shown, { [el.dataset.id]: true }); render(true); },
+  rsvp: (el) => { const id = el.dataset.id, v = el.dataset.v; S.rsvp = Object.assign({}, S.rsvp, { [id]: S.rsvp[id] === v ? undefined : v }); const e = EVENTS.find((x) => x.id === id); render(true); if (S.rsvp[id] === 'yes') toast(e.type === 'spr' ? 'Angemeldet! Der Termin steht in deinem Kalender.' : 'Du bist dabei! Der Termin steht in deinem Kalender.'); },
+  calday: (el) => { S.calD = el.dataset.k; render(true); },
+  calm: (el) => { S.calM = (S.calM || 0) + (+el.dataset.d); S.calD = null; render(true); },
+  calf: (el) => { S.calF = el.dataset.k; render(true); },
+  kbc: (el) => { S.kbc = el.dataset.k; render(true); },
+  art: (el) => { S.art = el.dataset.id; if (location.hash === '#artikel') render(false); else location.hash = 'artikel'; },
+  kbh: (el) => { const v = +el.dataset.v; S.kbh = Object.assign({}, S.kbh, { [el.dataset.id]: S.kbh[el.dataset.id] === v ? 0 : v }); render(true); if (S.kbh[el.dataset.id] === 1) toast('Danke für dein Feedback!'); },
+  newsfollow: () => { S.newsFollow = !S.newsFollow; render(true); },
+  nlike: (el) => { S.nlike = Object.assign({}, S.nlike, { [el.dataset.id]: !S.nlike[el.dataset.id] }); render(true); },
+  newsdisc: () => { S.fpost = 'n1'; location.hash = 'frage'; },
+  askexp: (el) => { location.hash = 'feed'; setTimeout(() => { const t = document.getElementById('qTitle'); if (t) { t.value = '@' + PEOPLE[el.dataset.v][1] + ' '; t.focus(); } }, 60); },
+  focusq: () => { if (location.hash !== '#feed') location.hash = 'feed'; setTimeout(() => { const t = document.getElementById('qTitle'); if (t) { t.focus(); t.scrollIntoView({ block: 'center' }); } }, 60); },
+  dmopen: (el) => { S.dmc = el.dataset.v || null; S.dmRead = true; render(true); const b = document.getElementById('dmb'); if (b) b.scrollTop = b.scrollHeight; },
+  dmto: (el) => { const k = el.dataset.v; if (!DMS[k] && !(S.dm || {})[k]) S.dm = Object.assign({}, S.dm, { [k]: [] }); S.dmc = k; S.dmRead = true; location.hash = 'nachrichten'; },
+  dmnew: () => openDlg('<div class="dlg"><h2 style="margin:0;font-size:24px;font-weight:800">Neue Nachricht</h2><p class="small" style="margin:0">An wen möchtest du schreiben?</p><div style="display:flex;flex-direction:column;gap:6px;max-height:50vh;overflow-y:auto">' + Object.keys(PEOPLE).filter((k) => ['spam', 'news'].indexOf(k) < 0).map((k) => '<button class="btn gh" style="justify-content:flex-start;min-height:52px" data-act="dmpick" data-v="' + k + '">' + avatar(k, 32) + esc(PEOPLE[k][0]) + ' <span class="small" style="font-weight:400">' + esc(PEOPLE[k][2]) + '</span></button>').join('') + '</div><div style="display:flex;justify-content:flex-end"><button class="btn gh" data-act="close">Abbrechen</button></div></div>'),
+  dmpick: (el) => { closeDlg(); ACT.dmto(el); if (location.hash === '#nachrichten') render(true); }
+});
+document.addEventListener('input', (e) => { if (e.target.id === 'kbSearch') { S.kbq = e.target.value; const c = S.kbc || 'alle', q = S.kbq.toLowerCase(); const L = document.getElementById('kbList'); if (L) L.innerHTML = kbCards(KB.filter((k) => (c === 'alle' || k.cat === c) && (!q || (k.t + ' ' + k.p.join(' ')).toLowerCase().indexOf(q) >= 0))); } });
+document.addEventListener('submit', (e) => {
+  const f = e.target;
+  if (f.id === 'feedForm') { e.preventDefault(); const t = document.getElementById('qTitle').value.trim(); if (!t) { toast('Schreib zuerst deine Frage.'); return; } S.fposts = (S.fposts || []).concat([{ cat: document.getElementById('qCat').value, kiez: document.getElementById('qKiez').value, t, b: document.getElementById('qBody').value.trim() }]); S.fsort = 'neu'; S.fcat = 'alle'; render(true); toast('Deine Frage ist online. Die Community und die Experten werden benachrichtigt.'); }
+  if (f.id === 'fansForm') { e.preventDefault(); const t = document.getElementById('fansIn').value.trim(); if (!t) return; S.fans = Object.assign({}, S.fans, { [S.fpost]: ((S.fans || {})[S.fpost] || []).concat([t]) }); render(true); toast('Deine Antwort ist online. Die anderen können jetzt darüber abstimmen.'); }
+  if (f.id === 'dmForm') { e.preventDefault(); const t = document.getElementById('dmIn').value.trim(); if (!t || !S.dmc) return; const k = S.dmc; const base = (S.dm || {})[k] || DMS[k] || []; S.dm = Object.assign({}, S.dm, { [k]: base.concat([['out', t]]) }); render(true); const b = document.getElementById('dmb'); if (b) b.scrollTop = b.scrollHeight; const i = document.getElementById('dmIn'); if (i) i.focus(); setTimeout(() => { const cur = S.dm[k]; S.dm = Object.assign({}, S.dm, { [k]: cur.concat([['in', AUTO[k] || 'Danke für deine Nachricht!']]) }); if (location.hash === '#nachrichten' && S.dmc === k) { render(true); const b2 = document.getElementById('dmb'); if (b2) b2.scrollTop = b2.scrollHeight; } else save(); }, 1400); }
+});
+
+render(false);
+}
+</script>
+</body>
+</html>
