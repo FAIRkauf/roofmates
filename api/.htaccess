@@ -1,0 +1,5 @@
+# Nur für Apache. Auf dem FKW-Server sperrt Caddy diese Dateien (siehe SERVER.md).
+<FilesMatch "^(lib|mails|config|config\.beispiel)\.php$">
+  Require all denied
+</FilesMatch>
+RedirectMatch 404 ^/api/(daten|vorlagen)(/|$)

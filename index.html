@@ -1514,6 +1514,13 @@ dialog.ldlgw{width:min(520px,calc(100vw - 24px));max-height:calc(100vh - 24px);p
 @media(max-width:560px){.lphead{top:8px;width:calc(100% - 16px);padding:8px 8px 8px 16px}.lphead .rmlogo{height:28px}.lhlog{padding:0 8px;font-size:14px}.lphead .btn.lpink{min-height:40px;padding:0 12px;font-size:14px}.lmain,.lfoot{width:calc(100% - 16px)}.lhero{padding:32px 20px;border-radius:24px}.lhtx>p{font-size:16.5px}.lpcta .btn{width:100%}.lnums{padding:22px 16px}.lnv{font-size:23px}.lsec{margin-top:40px}.ldlg{padding:26px 18px 20px}.ldlg h2{font-size:26px}.lband{padding:34px 20px}}
 @media(max-width:380px){.lngrid{grid-template-columns:minmax(0,1fr)}}
 body.guest .lprof{display:none}
+.rmzeile{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.rmzeile:first-child{border-top:0}
+.rmwer{display:flex;align-items:center;gap:10px;background:none;border:0;padding:0;text-align:left;cursor:pointer;min-width:0;font:inherit;color:inherit}.rmwer>span:last-child{display:flex;flex-direction:column;min-width:0}.rmwer b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rmja{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.rmliste{margin-top:6px}
+.rmhinweis{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#E9E2F8;color:#091025;border-radius:14px;padding:12px 14px;margin:0 0 14px;font-size:14px}.rmhinweis>span{flex:1;min-width:200px}
+.rmzahl{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
+.rmbadge{background:#F49AC1;color:#091025;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600}
+.rmkonto{display:flex;flex-direction:column;gap:2px;margin-top:8px}.rmprof .proles{display:flex;gap:6px;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -3420,6 +3427,284 @@ ACT.focusq = () => { MP.open = true; MP.step = 1; render(true); setTimeout(() =>
 document.addEventListener('click', (e) => { if (e.target.classList && e.target.classList.contains('mpov')) ACT.mpclose(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && MP.open && !dlg.open) ACT.mpclose(); });
 if (!DEMO) Object.keys(PEOPLE).forEach((k) => { if (k !== 'team') delete PEOPLE[k]; });
+/* ===== roofmates · Serverteil (Konten, Mails, Folgen-Anfragen) =====
+   Die Seite fragt beim Start api/konto.php?a=ich. Kommt JSON mit modus „echt“, laufen Anmeldung,
+   Profil, Folgen und alle Mail-Links über den Server (api/). Sonst (GitHub Pages, modus.txt = vorschau)
+   bleibt alles wie im Prototyp: nur im Browser. Einrichtung: api/SERVER.md */
+const SRV = { on: false, k: null, anfragen: [], pend: null, von: '', suchT: null };
+window.RM_SRV = SRV; window.RM_ACT = ACT;   // zum Nachsehen in der Browser-Konsole
+SRV.req = async (datei, a, body, params) => {
+  const q = new URLSearchParams(Object.assign({ a }, params || {})).toString();
+  try {
+    const r = await fetch('api/' + datei + '.php?' + q, body === undefined ? { credentials: 'same-origin', headers: { 'X-Roofmates': '1' } }
+      : { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Roofmates': '1' }, body: JSON.stringify(body) });
+    const j = await r.json();
+    return Object.assign({ status: r.status }, j);
+  } catch (e) { return { ok: false, status: 0, fehler: 'Keine Verbindung zum Server. Bitte versuch es gleich noch einmal.' }; }
+};
+SRV.get = (d, a, p) => SRV.req(d, a, undefined, p);
+SRV.post = (d, a, b) => SRV.req(d, a, b || {});
+SRV.setKonto = (k) => {
+  SRV.k = k;
+  if (!k) { S.auth = null; return; }
+  S.auth = { mail: k.mail, t: Date.now() };
+  S.me = Object.assign({}, S.me, { name: k.name, user: k.user, bio: k.bio, roles: k.roles, color: k.color, priv: k.priv });
+};
+SRV.init = async () => {
+  let j = null;
+  try { const r = await fetch('api/konto.php?a=ich', { credentials: 'same-origin', headers: { 'X-Roofmates': '1' } }); j = JSON.parse(await r.text()); } catch (e) { j = null; }
+  if (!j || j.modus !== 'echt') { if (new URLSearchParams(location.search).get('a')) SRV.ohneServer(); return; }
+  SRV.on = true;
+  SRV.setKonto(j.angemeldet ? j.konto : null);
+  render(true);
+  await SRV.aktion();
+  if (SRV.k) SRV.ladeAnfragen();
+};
+SRV.ohneServer = () => { history.replaceState(null, '', location.pathname + location.hash); toast('Dieser Link funktioniert, sobald roofmates mit dem Server verbunden ist.'); };
+SRV.ladeAnfragen = async () => {
+  if (!SRV.on || !SRV.k) return;
+  const r = await SRV.get('mitglieder', 'anfragen');
+  if (!r.ok) return;
+  const vorher = JSON.stringify(SRV.anfragen.map((x) => x.id));
+  SRV.anfragen = r.anfragen || [];
+  SRV.k.anfragen = SRV.anfragen.length;
+  if (vorher !== JSON.stringify(SRV.anfragen.map((x) => x.id)) && ['profil', 'nachrichten'].indexOf(render.last) >= 0) render(true);
+};
+SRV.nachLogin = (fn) => { if (SRV.k) { fn(); return; } SRV.pend = fn; authOpen('login'); };
+SRV.info = (titel, text, knopf) => openDlg('<div class="dlg"><h2 style="margin:0;font-size:24px;font-weight:800">' + esc(titel) + '</h2><p style="margin:0">' + text + '</p><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end">' + (knopf || '') + '<button class="btn pe" data-act="close">OK</button></div></div>');
+SRV.feldFehler = (form, r) => {
+  form.querySelectorAll('.lerr').forEach((x) => x.remove());
+  const msg = '<p class="lerr" role="alert" style="margin:4px 0 0;color:#B42318;font-size:14px">' + esc(r.fehler || 'Das hat nicht geklappt.') + '</p>';
+  const ziel = r.feld && form.querySelector('[name="' + r.feld + '"]');
+  if (ziel) { ziel.setAttribute('aria-invalid', 'true'); (ziel.closest('label') || ziel).insertAdjacentHTML('afterend', msg); ziel.focus(); }
+  else form.querySelector('h2').insertAdjacentHTML('afterend', msg);
+};
+SRV.av = (m, px) => '<span class="av2" aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:50%;width:' + px + 'px;height:' + px + 'px;background:' + esc(m.color || '#C9B8F0') + ';color:#091025;font-weight:700;font-size:' + Math.round(px * 0.4) + 'px">' + esc((m.name || m.user || '?').replace(/^@/, '').slice(0, 1).toUpperCase()) + '</span>';
+SRV.folgKnopf = (m) => m.ich ? '' : m.ichFolge === 'ja' ? '<button class="btn gh sm" data-act="rmentfolgen" data-u="' + esc(m.user) + '">Entfolgen</button>'
+  : m.ichFolge === 'angefragt' ? '<button class="btn gh sm" data-act="rmentfolgen" data-u="' + esc(m.user) + '" title="Anfrage zurückziehen">Angefragt</button>'
+  : '<button class="btn pe sm" data-act="rmfolgen" data-u="' + esc(m.user) + '">' + (m.priv ? 'Anfrage senden' : 'Folgen') + '</button>';
+SRV.zeile = (m) => '<div class="rmzeile">' + '<button class="rmwer" data-act="rmprofil" data-u="' + esc(m.user) + '">' + SRV.av(m, 40) + '<span><b>' + esc(m.name) + '</b><span class="small">@' + esc(m.user) + (m.folgtMir ? ' · folgt dir' : '') + '</span></span></button>' + SRV.folgKnopf(m) + '</div>';
+SRV.anfrageHtml = () => {
+  if (!SRV.on || !SRV.anfragen.length) return '';
+  return '<section class="ccard rmanfr"><div class="eyebrow">Folgen-Anfragen · ' + SRV.anfragen.length + '</div><p class="small" style="margin:4px 0 8px">Dein Profil ist privat. Wer hier zugelassen wird, sieht deine privaten Fragen.</p>'
+    + SRV.anfragen.map((m) => '<div class="rmzeile"><button class="rmwer" data-act="rmprofil" data-u="' + esc(m.user) + '">' + SRV.av(m, 40) + '<span><b>' + esc(m.name) + '</b><span class="small">@' + esc(m.user) + '</span></span></button><span class="rmja"><button class="btn pe sm" data-act="rmanfrage" data-id="' + m.id + '" data-v="ja">Annehmen</button><button class="btn gh sm" data-act="rmanfrage" data-id="' + m.id + '" data-v="nein">Ablehnen</button></span></div>').join('') + '</section>';
+};
+SRV.profilKarten = () => {
+  const k = SRV.k; if (!k) return '';
+  const best = k.bestaetigt ? '' : '<div class="rmhinweis">' + ico('msg', 16) + '<span>Bitte bestätige deine E-Mail-Adresse <b>' + esc(k.mail) + '</b>. Erst dann bekommst du Benachrichtigungen.</span><button class="btn gh sm" data-act="rmbestneu">Mail erneut senden</button></div>';
+  return SRV.anfrageHtml()
+    + '<section class="ccard"><div class="eyebrow">Roofmates finden</div><label class="field" style="margin-top:8px">Benutzername oder Name<input id="rmSuche" type="search" autocomplete="off" placeholder="z. B. @lena_m" maxlength="40"></label><div id="rmTreffer" class="rmliste" aria-live="polite"></div></section>'
+    + '<section class="ccard"><div class="eyebrow">Konto und E-Mails</div>' + best + '<div class="rmkonto"><span class="small">Angemeldet als</span><b>' + esc(k.mail) + '</b></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn gh sm" data-act="rmeinst">E-Mail-Benachrichtigungen</button><button class="btn gh sm" data-act="rmmailneu">E-Mail ändern</button><button class="btn gh sm" data-act="rmpwneu">Passwort ändern</button><button class="btn gh sm" data-act="rmloeschen">Konto löschen</button></div></section>';
+};
+{
+  const _vProfil = vProfil;
+  vProfil = function () {
+    let h = _vProfil();
+    if (!SRV.on || !SRV.k) return h;
+    h = h.replace(/<span><b>\d+<\/b> Follower<\/span><span><b>\d+<\/b> Folge ich<\/span>/, '<button class="rmzahl" data-act="rmliste" data-art="follower"><b>' + SRV.k.follower + '</b> Follower</button><button class="rmzahl" data-act="rmliste" data-art="folgt"><b>' + SRV.k.folgeIch + '</b> Folge ich</button>' + (SRV.anfragen.length ? '<span class="rmbadge">' + SRV.anfragen.length + ' Anfrage' + (SRV.anfragen.length > 1 ? 'n' : '') + '</span>' : ''));
+    const i = h.indexOf('</section>');
+    if (render.last === 'profil') setTimeout(SRV.ladeAnfragen, 0);
+    return i < 0 ? h + SRV.profilKarten() : h.slice(0, i + 10) + SRV.profilKarten() + h.slice(i + 10);
+  };
+  const _vNotifs = vNotifs;
+  vNotifs = function () { if (SRV.on && SRV.k && render.last === 'nachrichten') setTimeout(SRV.ladeAnfragen, 0); return SRV.anfrageHtml() + _vNotifs(); };
+  const _vFeed = vFeed;
+  vFeed = function () {
+    const h = _vFeed();
+    if (!SRV.on || !SRV.k || SRV.k.bestaetigt) return h;
+    return '<div class="rmhinweis">' + ico('msg', 16) + '<span>Fast geschafft: Bitte bestätige deine E-Mail-Adresse. Den Link haben wir an <b>' + esc(SRV.k.mail) + '</b> geschickt.</span><button class="btn gh sm" data-act="rmbestneu">Mail erneut senden</button></div>' + h;
+  };
+}
+VIEWS.profil = vProfil; VIEWS.feed = vFeed;
+/* Anmelden und Registrieren über den Server (fängt das Formular vor dem Prototyp ab) */
+document.addEventListener('submit', async (e) => {
+  const f = e.target;
+  if (!SRV.on || (f.id !== 'loginForm' && f.id !== 'signupForm')) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  const v = authVals(f), err = {};
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.mail)) err.mail = 'Bitte gib eine gültige E-Mail-Adresse ein.';
+  const reg = f.id === 'signupForm';
+  if (reg) {
+    if (!/^[a-z0-9._]{3,20}$/.test(v.user)) err.user = 'Bitte 3 bis 20 Zeichen: Kleinbuchstaben, Zahlen, Punkt oder Unterstrich.';
+    if (v.pw.length < 8) err.pw = 'Das Passwort braucht mindestens 8 Zeichen.';
+    if (!v.ok) err.ok = 'Bitte bestätige die Community-Richtlinien.';
+  } else if (!v.pw) err.pw = 'Bitte gib dein Passwort ein.';
+  if (Object.keys(err).length) { authOpen(reg ? 'signup' : 'login', err, v); return; }
+  const knopf = f.querySelector('[type=submit]'); if (knopf) { knopf.disabled = true; knopf.textContent = reg ? 'Konto wird erstellt …' : 'Einen Moment …'; }
+  const r = reg ? await SRV.post('konto', 'registrieren', { user: v.user, mail: v.mail, pw: v.pw, roles: v.roles, ok: v.ok, von: SRV.von })
+    : await SRV.post('konto', 'anmelden', { mail: v.mail, pw: v.pw, merken: true });
+  if (!r.ok) { const fe = {}; fe[['mail', 'user', 'pw', 'ok'].indexOf(r.feld) >= 0 ? r.feld : 'all'] = r.fehler; authOpen(reg ? 'signup' : 'login', fe, v); return; }
+  SRV.setKonto(r.konto); closeDlg();
+  if (reg) { S.welcomeClosed = false; location.hash = 'kiezkarte'; render(true); toast('Willkommen, @' + r.konto.user + '! Bitte bestätige noch deine E-Mail-Adresse, der Link ist unterwegs.'); }
+  else { if (!SRV.pend) location.hash = 'feed'; render(true); toast('Schön, dass du wieder da bist, @' + r.konto.user + '!'); }
+  SRV.ladeAnfragen();
+  if (SRV.pend) { const fn = SRV.pend; SRV.pend = null; fn(); }
+}, true);
+/* Profil speichern: nach dem Prototyp auch auf dem Server (der Benutzername bleibt fest) */
+document.addEventListener('submit', async (e) => {
+  if (!SRV.on || !SRV.k || e.target.id !== 'profForm') return;
+  S.me = Object.assign({}, S.me, { user: SRV.k.user });
+  const r = await SRV.post('konto', 'profil', { name: S.me.name, bio: S.me.bio, roles: S.me.roles, color: S.me.color, priv: !!S.me.priv, kiez: S.viertel || '' });
+  if (r.ok) { SRV.setKonto(r.konto); render(true); SRV.ladeAnfragen(); } else toast(r.fehler);
+});
+/* Eigene Formulare (rm…) */
+document.addEventListener('submit', async (e) => {
+  const f = e.target; if (!f.id || f.id.indexOf('rm') !== 0) return;
+  e.preventDefault();
+  const d = Object.fromEntries(new FormData(f).entries());
+  const knopf = f.querySelector('[type=submit]'); if (knopf) knopf.disabled = true;
+  const fertig = () => { if (knopf) knopf.disabled = false; };
+  let r;
+  if (f.id === 'rmPwNeu') {
+    r = await SRV.post('konto', 'passwort_neu', { m: d.m, pw: d.pw }); fertig();
+    if (!r.ok) return SRV.feldFehler(f, r);
+    SRV.setKonto(r.konto); closeDlg(); location.hash = 'feed'; render(true); toast('Dein neues Passwort ist gespeichert. Du bist angemeldet.');
+  } else if (f.id === 'rmPwAendern') {
+    r = await SRV.post('konto', 'passwort_aendern', { alt: d.alt, neu: d.neu }); fertig();
+    if (!r.ok) return SRV.feldFehler(f, r);
+    closeDlg(); toast('Passwort geändert. Andere Geräte sind jetzt abgemeldet.');
+  } else if (f.id === 'rmMailNeu') {
+    r = await SRV.post('konto', 'email_aendern', { pw: d.pw, neu: d.neu }); fertig();
+    if (!r.ok) return SRV.feldFehler(f, r);
+    SRV.info('Fast geschafft', 'Wir haben einen Link an <b>' + esc(r.an) + '</b> geschickt. Sobald du ihn anklickst, gilt die neue Adresse. Bis dahin bleibt die alte aktiv.');
+  } else if (f.id === 'rmLoeschen') {
+    r = await SRV.post('konto', 'loeschen', { pw: d.pw }); fertig();
+    if (!r.ok) return SRV.feldFehler(f, r);
+    SRV.setKonto(null); SRV.anfragen = []; closeDlg(); location.hash = 'start'; render(true); toast('Dein Konto ist gelöscht. Mach’s gut!');
+  } else if (f.id === 'rmEinst') {
+    const ein = {}; Object.keys(SRV.k.mailEinst).forEach((art) => { ein[art] = !!f.querySelector('[name="' + art + '"]:checked'); });
+    r = await SRV.post('konto', 'einstellungen', { mailEinst: ein }); fertig();
+    if (!r.ok) return SRV.feldFehler(f, r);
+    SRV.setKonto(r.konto); closeDlg(); toast('Deine E-Mail-Einstellungen sind gespeichert.');
+  } else if (f.id === 'rmFeedback') {
+    r = await SRV.post('konto', 'feedback', { text: d.text }); fertig();
+    if (!r.ok) return SRV.feldFehler(f, r);
+    closeDlg(); toast('Danke! Dein Feedback ist angekommen (#' + r.nr + '). Eine Kopie ist in deinem Postfach.');
+  } else if (f.id === 'rmEinladen') {
+    r = await SRV.post('konto', 'einladen', { mail: d.mail }); fertig();
+    if (!r.ok) return SRV.feldFehler(f, r);
+    f.reset(); toast('Einladung verschickt.');
+  }
+});
+SRV.form = (id, titel, inhalt, knopf, text) => openDlg('<form class="dlg" id="' + id + '" novalidate><h2 style="margin:0;font-size:24px;font-weight:800">' + titel + '</h2>' + (text ? '<p class="small" style="margin:0">' + text + '</p>' : '') + inhalt + '<div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap"><button type="button" class="btn gh" data-act="close">Abbrechen</button><button type="submit" class="btn pe">' + knopf + '</button></div></form>');
+SRV.feld = (name, label, typ, extra) => '<label class="field">' + label + '<input name="' + name + '" type="' + (typ || 'text') + '" ' + (extra || '') + '></label>';
+SRV.mitglied = async (u) => {
+  const r = await SRV.get('mitglieder', 'mitglied', { u });
+  if (!r.ok) { toast(r.fehler); return; }
+  const m = r.mitglied, sicht = !m.priv || m.ichFolge === 'ja' || m.ich;
+  openDlg('<div class="dlg rmprof"><div style="display:flex;gap:14px;align-items:center">' + SRV.av(m, 64) + '<div style="min-width:0"><h2 style="margin:0;font-size:22px;font-weight:800">' + esc(m.name) + '</h2><div class="small">@' + esc(m.user) + (m.folgtMir ? ' · folgt dir' : '') + '</div></div></div>'
+    + (m.roles.length ? '<div class="proles">' + m.roles.map((x) => '<span class="badge">' + esc(x) + '</span>').join(' ') + '</div>' : '')
+    + '<div class="pcount" style="margin:0"><span><b>' + m.follower + '</b> Follower</span><span><b>' + m.folgeIch + '</b> Folge ich</span></div>'
+    + (m.bio ? '<p style="margin:0">' + esc(m.bio) + '</p>' : '')
+    + (!sicht ? '<p class="small" style="margin:0">' + ico('lock', 14) + ' Dieses Profil ist privat. Schick eine Anfrage, dann entscheidet @' + esc(m.user) + ', ob du die Fragen sehen darfst.</p>' : '')
+    + '<div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap"><button class="btn gh" data-act="close">Schließen</button>' + SRV.folgKnopf(m).replace(/ sm"/g, '"') + '</div></div>');
+};
+SRV.suche = async (q) => {
+  const box = document.getElementById('rmTreffer'); if (!box) return;
+  if (q.replace('@', '').trim().length < 2) { box.innerHTML = ''; return; }
+  const r = await SRV.get('mitglieder', 'suche', { q });
+  if (document.getElementById('rmSuche') && document.getElementById('rmSuche').value !== q) return;
+  box.innerHTML = r.ok ? (r.treffer.length ? r.treffer.map(SRV.zeile).join('') : '<p class="small" style="margin:8px 0 0">Niemand gefunden.</p>') : '<p class="small">' + esc(r.fehler) + '</p>';
+};
+document.addEventListener('input', (e) => { if (e.target.id !== 'rmSuche') return; clearTimeout(SRV.suchT); const q = e.target.value; SRV.suchT = setTimeout(() => SRV.suche(q), 250); });
+const nachFolgen = (r) => {
+  if (!r.ok) { toast(r.fehler); return; }
+  const m = r.mitglied;
+  if (dlg.open && dlg.querySelector('.rmprof')) SRV.mitglied(m.user);
+  const q = document.getElementById('rmSuche'); if (q && q.value) SRV.suche(q.value);
+  SRV.get('konto', 'ich').then((x) => { if (x.ok && x.konto) SRV.setKonto(x.konto); });
+  return m;
+};
+Object.assign(ACT, {
+  rmprofil: (el) => SRV.mitglied(el.dataset.u),
+  rmfolgen: async (el) => { const m = nachFolgen(await SRV.post('mitglieder', 'folgen', { u: el.dataset.u })); if (m) toast(m.ichFolge === 'angefragt' ? 'Anfrage an @' + m.user + ' geschickt.' : 'Du folgst jetzt @' + m.user + '.'); },
+  rmentfolgen: async (el) => { const m = nachFolgen(await SRV.post('mitglieder', 'entfolgen', { u: el.dataset.u })); if (m) toast('Erledigt.'); },
+  rmanfrage: async (el) => {
+    const ja = el.dataset.v === 'ja', r = await SRV.post('mitglieder', 'anfrage', { id: +el.dataset.id, antwort: ja ? 'ja' : 'nein' });
+    if (!r.ok) toast(r.fehler); else toast(ja ? '@' + r.von.user + ' folgt dir jetzt.' : 'Anfrage abgelehnt. @' + r.von.user + ' bekommt darüber keine Nachricht.');
+    SRV.anfragen = SRV.anfragen.filter((x) => x.id !== +el.dataset.id);
+    const x = await SRV.get('konto', 'ich'); if (x.ok && x.konto) SRV.setKonto(x.konto);
+    render(true);
+  },
+  rmliste: async (el) => {
+    const r = await SRV.get('mitglieder', 'liste', { u: SRV.k.user, art: el.dataset.art });
+    if (!r.ok) { toast(r.fehler); return; }
+    openDlg('<div class="dlg"><h2 style="margin:0;font-size:24px;font-weight:800">' + (el.dataset.art === 'folgt' ? 'Du folgst' : 'Deine Follower') + '</h2><div class="rmliste">' + (r.liste.length ? r.liste.map(SRV.zeile).join('') : '<p class="small" style="margin:0">Noch niemand.</p>') + '</div><div style="display:flex;justify-content:flex-end"><button class="btn gh" data-act="close">Schließen</button></div></div>');
+  },
+  rmbestneu: async () => { const r = await SRV.post('konto', 'bestaetigung_neu'); toast(r.ok ? (r.schon ? 'Deine Adresse ist schon bestätigt.' : 'Neuer Link ist unterwegs. Schau auch im Spam-Ordner nach.') : r.fehler); },
+  rmeinst: () => SRV.nachLogin(() => {
+    const k = SRV.k;
+    SRV.form('rmEinst', 'E-Mail-Benachrichtigungen', Object.keys(k.mailEinst).map((art) => '<label class="privrow"><input type="checkbox" name="' + art + '"' + (k.mailEinst[art] ? ' checked' : '') + '><span><b>' + esc(k.mailEinstNamen[art]) + '</b></span></label>').join('') + '<p class="small" style="margin:0">Mails zu deinem Konto, etwa Bestätigung, Passwort und Sicherheitshinweise, bekommst du immer.</p>', 'Speichern', 'Wofür sollen wir dir eine Mail schicken?');
+  }),
+  rmmailneu: () => SRV.form('rmMailNeu', 'E-Mail-Adresse ändern', SRV.feld('neu', 'Neue E-Mail-Adresse', 'email', 'autocomplete="email" required') + SRV.feld('pw', 'Dein Passwort', 'password', 'autocomplete="current-password" required'), 'Link schicken', 'Wir schicken einen Bestätigungslink an die neue Adresse.'),
+  rmpwneu: () => SRV.form('rmPwAendern', 'Passwort ändern', SRV.feld('alt', 'Bisheriges Passwort', 'password', 'autocomplete="current-password" required') + SRV.feld('neu', 'Neues Passwort (mindestens 8 Zeichen)', 'password', 'autocomplete="new-password" minlength="8" required'), 'Speichern'),
+  rmloeschen: () => SRV.form('rmLoeschen', 'Konto löschen', SRV.feld('pw', 'Zur Sicherheit: dein Passwort', 'password', 'autocomplete="current-password" required'), 'Endgültig löschen', 'Dein Profil, deine Follower und deine Einstellungen werden gelöscht. Das lässt sich nicht rückgängig machen.')
+});
+{
+  const _lforgot = ACT.lforgot, _logout = ACT.logout, _navgo = ACT.navgo;
+  ACT.lforgot = async (el) => {
+    if (!SRV.on) return _lforgot(el);
+    const m = dlg.querySelector('#lmail'), mail = m ? m.value.trim() : '';
+    const box = dlg.querySelector('.lfor, .lfmsg');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)) { if (box) box.outerHTML = '<p class="lhint lfmsg">Gib oben deine E-Mail-Adresse ein und klick dann noch einmal auf <button type="button" class="lfor" data-act="lforgot" style="display:inline;padding:0;min-height:0">Passwort vergessen?</button></p>'; if (m) m.focus(); return; }
+    const r = await SRV.post('konto', 'passwort_vergessen', { mail });
+    if (box) box.outerHTML = '<p class="lhint lfmsg">' + (r.ok ? 'Falls es ein Konto mit dieser Adresse gibt, ist ein Link zum Zurücksetzen unterwegs. Er gilt 60 Minuten.' : esc(r.fehler)) + '</p>';
+  };
+  ACT.logout = (el) => { if (SRV.on) { SRV.post('konto', 'abmelden'); SRV.k = null; SRV.anfragen = []; } _logout(el); };
+  ACT.navgo = (el) => {
+    const x = el.dataset.x;
+    if (SRV.on && x === 'feedback') return SRV.nachLogin(() => SRV.form('rmFeedback', 'Feedback', '<label class="field">Was können wir besser machen?<textarea name="text" maxlength="3000" required placeholder="Lob, Kritik, Ideen, Fehler …"></textarea></label>', 'Abschicken', 'Wir lesen jede Nachricht. Du bekommst eine Kopie per Mail.'));
+    if (SRV.on && x === 'invite') return SRV.nachLogin(() => SRV.form('rmEinladen', 'Freunde einladen', SRV.feld('mail', 'E-Mail-Adresse deiner Freundin oder deines Freundes', 'email', 'autocomplete="off" required') + '<p class="small" style="margin:0">Oder teil einfach diesen Link: <b>' + esc(location.origin + '/?a=registrieren&von=' + SRV.k.user) + '</b></p>', 'Einladung schicken', 'Wir schicken eine einzige Mail mit deinem Namen. Die Adresse speichern wir nicht.'));
+    return _navgo(el);
+  };
+}
+/* Links aus den Mails: roofmates.de/?a=… */
+SRV.aktion = async () => {
+  const p = new URLSearchParams(location.search), a = p.get('a');
+  if (!a) return;
+  const ziel = { beitrag: 'feed', widerspruch: 'feed', nachricht: 'nachrichten', zusagen: 'kiezkarte', absagen: 'kiezkarte', treffen: 'kiezkarte', kalender: 'kiezkarte', dabei: 'profil', 'nicht-dabei': 'profil', kiez: 'kiezkarte' }[a];
+  history.replaceState(null, '', location.pathname + (ziel ? '#' + ziel : location.hash));
+  if (ziel) { render(false); return; }
+  let r;
+  switch (a) {
+    case 'bestaetigen':
+      r = await SRV.post('konto', 'bestaetigen', { m: p.get('m') || '' });
+      if (!r.ok) return SRV.info('Link abgelaufen', esc(r.fehler), SRV.k && !SRV.k.bestaetigt ? '<button class="btn gh" data-act="rmbestneu">Neuen Link schicken</button>' : '');
+      SRV.setKonto(r.konto); location.hash = 'feed'; render(true); toast('Deine E-Mail-Adresse ist bestätigt. Willkommen unter dem Dach!'); return;
+    case 'passwort':
+      SRV.form('rmPwNeu', 'Neues Passwort festlegen', '<input type="hidden" name="m" value="' + esc(p.get('m') || '') + '">' + SRV.feld('pw', 'Neues Passwort (mindestens 8 Zeichen)', 'password', 'autocomplete="new-password" minlength="8" required'), 'Speichern'); return;
+    case 'email':
+      r = await SRV.post('konto', 'email_bestaetigen', { m: p.get('m') || '' });
+      if (!r.ok) return SRV.info('Das hat nicht geklappt', esc(r.fehler));
+      if (SRV.k) SRV.setKonto(r.konto); render(true); toast('Deine neue E-Mail-Adresse ist gespeichert.'); return;
+    case 'passwort-vergessen':
+      if (SRV.k) { ACT.rmpwneu(); return; }
+      authOpen('login'); setTimeout(() => { const b = dlg.querySelector('.lfor'); if (b) b.outerHTML = '<p class="lhint lfmsg">Gib oben deine E-Mail-Adresse ein und klick dann auf <button type="button" class="lfor" data-act="lforgot" style="display:inline;padding:0;min-height:0">Passwort vergessen?</button></p>'; }, 40); return;
+    case 'abbestellen':
+      r = await SRV.post('konto', 'abbestellen', { k: p.get('k') || '', c: p.get('c') || '', t: p.get('t') || '' });
+      if (!r.ok) return SRV.info('Das hat nicht geklappt', esc(r.fehler));
+      return SRV.info('Abbestellt', 'Du bekommst keine Mails mehr zu „' + esc(r.art) + '“. Das kannst du jederzeit in den E-Mail-Einstellungen ändern.', '<button class="btn gh" data-act="rmeinst">Einstellungen</button>');
+    case 'einstellungen': return ACT.rmeinst();
+    case 'hilfe': return ACT.navgo({ dataset: { x: 'feedback', v: '' } });
+    case 'registrieren':
+      SRV.von = (p.get('von') || '').slice(0, 20);
+      if (!SRV.k) authOpen('signup'); return;
+    case 'regeln': return ACT.lrules();
+    case 'datenschutz': return SRV.info('Datenschutz', 'Die Datenschutzerklärung von roofmates wird gerade fertiggestellt. Fragen dazu beantworten wir gern über „Feedback“.');
+    case 'anfrage-annehmen': case 'anfrage-ablehnen': {
+      const ja = a === 'anfrage-annehmen';
+      r = await SRV.post('mitglieder', 'anfrage', { id: +(p.get('id') || 0), antwort: ja ? 'ja' : 'nein', t: p.get('t') || '' });
+      if (!r.ok && r.anmelden) return SRV.nachLogin(() => { history.replaceState(null, '', location.pathname + '?' + p.toString()); SRV.aktion(); });
+      if (!r.ok) return SRV.info('Anfrage', esc(r.fehler));
+      SRV.ladeAnfragen();
+      return SRV.info(ja ? 'Angenommen' : 'Abgelehnt', ja ? '<b>@' + esc(r.von.user) + '</b> folgt dir jetzt und sieht deine privaten Fragen.' : 'Du hast die Anfrage von <b>@' + esc(r.von.user) + '</b> abgelehnt. Die Person bekommt darüber keine Nachricht.', r.von && SRV.k ? '<button class="btn gh" data-act="rmprofil" data-u="' + esc(r.von.user) + '">Profil ansehen</button>' : '');
+    }
+    case 'profil': { const u = p.get('u') || ''; return SRV.nachLogin(() => SRV.mitglied(u)); }
+    case 'folgen': { const u = p.get('u') || ''; return SRV.nachLogin(() => ACT.rmfolgen({ dataset: { u } })); }
+  }
+};
+SRV.init();
+
 render(false);
 }
 </script>
