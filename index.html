@@ -1423,15 +1423,15 @@ dialog:has(.rtd){max-width:600px;max-height:90vh}
 
 /* Startseite für Besucher */
 body.lbody{background:#F7F2EA}
-.lpage{min-height:100vh;display:flex;flex-direction:column}
-.lphead{position:sticky;top:12px;z-index:20;margin:12px auto 0;max-width:1200px;width:calc(100% - 32px);box-sizing:border-box;background:rgba(14,25,58,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:28px;padding:10px 12px 10px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.lpage{min-height:100vh;display:flex;flex-direction:column;overflow-x:clip}
+.lphead{position:fixed;top:12px;left:0;right:0;z-index:20;margin:0 auto;max-width:1200px;width:calc(100% - 32px);box-sizing:border-box;background:rgba(14,25,58,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:28px;padding:10px 12px 10px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .lphead .lplogo{color:#F49AC1;display:flex;align-items:center}.lphead .rmlogo{height:34px;width:auto}
 .lhr{display:flex;align-items:center;gap:6px}
 .lhlog{background:none;border:0;color:#fff;font:600 15px Inter,sans-serif;padding:0 12px;min-height:44px;cursor:pointer;border-radius:12px}.lhlog:hover{background:rgba(255,255,255,.08)}
 .btn.lpink{background:#F49AC1;border-color:#F49AC1;color:#0E193A;border-radius:14px}.btn.lpink:hover{background:#F7AECD;border-color:#F7AECD}
 .btn.lghost{background:transparent;border-color:rgba(255,255,255,.55);color:#fff;border-radius:14px}.btn.lghost:hover{background:rgba(255,255,255,.08)}
 .btn.lbig{min-height:52px;padding:0 24px;font-size:16px}
-.lmain{max-width:1200px;width:calc(100% - 32px);margin:22px auto 0;flex:1}
+.lmain{max-width:1200px;width:calc(100% - 32px);margin:0 auto;flex:1}
 .lhero{position:relative;background:#0E193A;color:#fff;border-radius:32px;padding:56px 52px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:40px;align-items:center;overflow:hidden}
 .lhero::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 92% -10%,rgba(244,154,193,.35),transparent 45%),radial-gradient(circle at -5% 110%,rgba(201,184,240,.3),transparent 50%);pointer-events:none}
 .lhero>*{position:relative}
@@ -1450,11 +1450,17 @@ body.lbody{background:#F7F2EA}
 .lrbase{height:10px;margin:0 10px;border-radius:0 0 8px 8px;background:#F49AC1;opacity:.35}
 .lsec{margin-top:56px}
 .lh2{margin:6px 0 0;font-size:clamp(26px,3.2vw,36px);line-height:1.12;font-weight:800;color:#0E193A}
-.lfeat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
-.lfc{background:#FBF8F3;border-radius:28px;padding:26px 24px;box-shadow:0 1px 3px rgba(40,72,166,.06)}
+.lfeat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:26px}
+.lfhd{max-width:860px}.lfhd .lh2{text-wrap:balance}.lfhd p{max-width:700px}.lfhd p{margin:12px 0 0;font-size:17px;line-height:1.55;color:var(--mute)}
+.lfree{display:inline-flex;align-items:center;gap:6px;background:#F49AC1;color:#0E193A;font-weight:700;font-size:14px;border-radius:999px;padding:6px 14px 6px 10px}
+.lfc.c1 .lfi{background:#FCE3EE;color:#0E193A}.lfc.c2 .lfi{background:#0E193A;color:#FBF8F3}.lfc.c3 .lfi{background:#DCE4FA;color:#2848A6}
+.lfc{background:#FBF8F3;border-radius:24px;padding:22px 20px;box-shadow:0 1px 3px rgba(40,72,166,.06)}
 .lfi{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#E8E2F7;color:#2848A6}
-.lfc h3{margin:16px 0 6px;font:800 20px Archivo,Inter,sans-serif;color:#0E193A}
-.lfc p{margin:0;font-size:15px;line-height:1.55;color:var(--mute)}
+.lfc h3{margin:14px 0 6px;font:800 18px Archivo,Inter,sans-serif;color:#0E193A}
+.lfc p{margin:0;font-size:15px;line-height:1.5;color:var(--mute)}
+@media(max-width:1000px){.lfeat{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.lfeat{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.lfc{padding:18px 16px}.lfc h3{font-size:16px}.lfc p{font-size:14px}}
+@media(max-width:400px){.lfeat{grid-template-columns:minmax(0,1fr)}}
 .lfl{display:inline-block;margin-top:12px;font-weight:600;color:#2848A6;text-decoration:none}.lfl:hover{text-decoration:underline}
 .lnums{background:#FBF8F3;border-radius:28px;padding:30px 28px}
 .lnh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px}
@@ -1510,10 +1516,40 @@ dialog.ldlgw{width:min(520px,calc(100vw - 24px));max-height:calc(100vh - 24px);p
 .lsw{margin:0;text-align:center;font-size:14.5px;color:var(--mute)}
 .lrul h3{margin:6px 0 0;font-size:16px;color:#0E193A}.lrul ul{margin:0;padding-left:20px;font-size:14.5px;line-height:1.55;color:var(--mute)}
 .plogout{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin:18px 4px 6px}
-@media(max-width:900px){.lhero{grid-template-columns:minmax(0,1fr);padding:40px 28px}.lroof{max-width:340px}.lfeat,.lsteps{grid-template-columns:minmax(0,1fr)}.lngrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.lhero{grid-template-columns:minmax(0,1fr);padding:40px 28px}.lroof{max-width:340px}.lsteps{grid-template-columns:minmax(0,1fr)}.lngrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.lphead{top:8px;width:calc(100% - 16px);padding:8px 8px 8px 16px}.lphead .rmlogo{height:28px}.lhlog{padding:0 8px;font-size:14px}.lphead .btn.lpink{min-height:40px;padding:0 12px;font-size:14px}.lmain,.lfoot{width:calc(100% - 16px)}.lhero{padding:32px 20px;border-radius:24px}.lhtx>p{font-size:16.5px}.lpcta .btn{width:100%}.lnums{padding:22px 16px}.lnv{font-size:23px}.lsec{margin-top:40px}.ldlg{padding:26px 18px 20px}.ldlg h2{font-size:26px}.lband{padding:34px 20px}}
 @media(max-width:380px){.lngrid{grid-template-columns:minmax(0,1fr)}}
 body.guest .lprof{display:none}
+.lspin{display:none;width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;animation:lsp .8s linear infinite}
+.lpsub.busy .lspin{display:inline-block}.lpsub.busy{opacity:.85;cursor:progress}
+@keyframes lsp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.lspin{animation-duration:2.4s}}
+.lload{min-height:70vh;display:flex;align-items:center;justify-content:center;gap:12px;color:#2848A6;font-weight:600}
+.lload .lspin{display:inline-block;border-color:rgba(40,72,166,.2);border-top-color:#2848A6}
+.ltxt{margin:0;font-size:15.5px;line-height:1.55;color:#0E193A}
+.linfo{margin:0;background:#E8E2F7;color:#0E193A;border-radius:12px;padding:10px 12px;font-size:14.5px;line-height:1.45}
+.lrs{background:none;border:0;padding:0;font:inherit;font-weight:600;color:#B3261E;text-decoration:underline;cursor:pointer}
+.btn.lpsub.ldel{background:#B3261E;border-color:#B3261E}
+.plbtn{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.pldel{background:none;border:0;padding:0;min-height:40px;font:500 14px Inter,sans-serif;color:var(--mute);text-decoration:underline;cursor:pointer}.pldel:hover{color:#B3261E}
+.lhero.lscene{display:block;padding:0;background:#070E26;line-height:0;width:100vw;margin-left:calc(50% - 50vw);border-radius:0;height:100vh;height:100svh;min-height:580px;max-height:1100px;margin-bottom:56px}
+.lhero.lscene::before{display:none}
+.lscene canvas{position:absolute;left:0;top:0;display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+.lscroll{z-index:2;position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:48px;height:48px;border-radius:50%;border:0;background:rgba(14,25,58,.72);color:#FBF8F3;display:grid;place-items:center;cursor:pointer;animation:lbob 2.4s ease-in-out infinite}
+.lscroll:hover{background:#2848A6}.lscroll:focus-visible{outline:3px solid #F49AC1;outline-offset:3px}
+.lhero.lscene::after{content:"";position:absolute;inset:0 0 auto;height:50%;background:radial-gradient(ellipse 60% 70% at 50% 25%,rgba(7,14,38,.7),rgba(7,14,38,0));pointer-events:none}
+.lsctx{position:absolute;left:0;right:0;top:calc(92px + 4vh);z-index:2;padding:0 20px;text-align:center;line-height:normal}
+.lhero .lsctx h1{margin:0;font-size:clamp(34px,5.2vw,68px);line-height:1.05;text-shadow:4px 4px 0 #070E26;text-wrap:balance}
+.lhero .lsctx h1 span{color:#F49AC1}
+.lsctx p{margin:14px auto 22px;max-width:520px;font-size:clamp(17px,1.6vw,20px);color:#E6DEFA;text-shadow:2px 2px 0 #070E26}
+.lsctx .btn{box-shadow:4px 4px 0 #070E26}
+@keyframes lbob{50%{transform:translate(-50%,6px)}}
+@media(prefers-reduced-motion:reduce){.lscroll{animation:none}}
+.lhlog{font-weight:400!important;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.lhreg{display:none}
+@media(max-width:470px){.lhfree{display:none}.lhreg{display:inline}}
+.lcalcm{padding-top:104px}
+@media(max-width:560px){.lcalcm{padding-top:84px}}
 </style>
 </head>
 <body>
@@ -1525,6 +1561,10 @@ const LOGO = '<svg class="rmlogo" viewBox="0 -78.4 516.1 122.4" role="img" aria-
 {
 /* Beispieldaten (Beiträge, Personen, Experten, Treffen, News, Zahlen): true = Demo, false = echter Start */
 const DEMO = false;
+/* Echte Konten über Supabase (Anleitung: supabase/ANLEITUNG.md). url = Project URL, key = anon/publishable key.
+   Leer lassen = Prototyp: Konten gibt es dann nur im jeweiligen Browser. Den geheimen service_role-Key NIE hier eintragen. */
+const SUPA = { url: '', key: '' };
+let SB = null;
 const R = [['01','Dresden',13.7,51.05],['02','Bautzen',14.6,51.2],['03','Cottbus',14.3,51.75],['04','Leipzig',12.4,51.35],['06','Halle',11.95,51.5],['07','Jena',11.6,50.9],['08','Zwickau',12.45,50.6],['09','Chemnitz',12.95,50.82],['10','Berlin-Mitte',13.4,52.52],['12','Berlin-Süd',13.55,52.36],['13','Berlin-Nord',13.3,52.66],['14','Potsdam',12.95,52.38],['15','Frankfurt (Oder)',14.4,52.3],['16','Eberswalde',13.8,52.86],['17','Neubrandenburg',13.3,53.6],['18','Rostock',12.1,54.1],['19','Schwerin',11.4,53.6],['20','Hamburg',10.0,53.55],['21','Lüneburg',10.4,53.25],['22','Hamburg-Nord',9.85,53.75],['23','Lübeck',10.7,53.87],['24','Kiel',10.1,54.3],['25','Husum',9.1,54.4],['26','Oldenburg',8.2,53.15],['27','Bremerhaven',8.6,53.5],['28','Bremen',8.8,53.08],['29','Celle',10.1,52.7],['30','Hannover',9.73,52.37],['31','Hildesheim',9.95,52.12],['32','Herford',8.7,52.15],['33','Bielefeld',8.5,51.9],['34','Kassel',9.5,51.3],['35','Gießen',8.7,50.6],['36','Fulda',9.7,50.55],['37','Göttingen',9.95,51.55],['38','Braunschweig',10.5,52.27],['39','Magdeburg',11.6,52.13],['40','Düsseldorf',6.78,51.23],['41','Mönchengladbach',6.4,51.15],['42','Wuppertal',7.15,51.25],['44','Dortmund',7.45,51.52],['45','Essen',7.0,51.45],['46','Bocholt',6.75,51.75],['47','Duisburg',6.55,51.42],['48','Münster',7.62,51.96],['49','Osnabrück',8.05,52.28],['50','Köln',6.95,50.93],['51','Bergisch Gladbach',7.25,50.98],['52','Aachen',6.1,50.77],['53','Bonn',7.1,50.7],['54','Trier',6.65,49.75],['55','Bad Kreuznach',7.85,49.85],['56','Koblenz',7.6,50.35],['57','Siegen',8.0,50.87],['58','Hagen',7.5,51.32],['59','Hamm',7.9,51.65],['60','Frankfurt',8.68,50.11],['61','Bad Homburg',8.6,50.32],['63','Aschaffenburg',9.1,50.0],['64','Darmstadt',8.65,49.85],['65','Wiesbaden',8.24,50.08],['66','Saarbrücken',7.0,49.23],['67','Kaiserslautern',7.75,49.42],['68','Mannheim',8.47,49.49],['69','Heidelberg',8.75,49.38],['70','Stuttgart',9.18,48.78],['71','Ludwigsburg',8.95,48.95],['72','Tübingen',9.05,48.5],['73','Göppingen',9.65,48.7],['74','Heilbronn',9.22,49.14],['75','Pforzheim',8.7,48.88],['76','Karlsruhe',8.4,49.0],['77','Offenburg',7.95,48.47],['78','Konstanz',8.7,47.9],['79','Freiburg',7.85,47.99],['80','München',11.58,48.14],['81','München-Süd',11.75,48.0],['82','Starnberg',11.3,47.95],['83','Rosenheim',12.15,47.85],['84','Landshut',12.15,48.5],['85','Ingolstadt',11.45,48.68],['86','Augsburg',10.9,48.37],['87','Kempten',10.3,47.73],['88','Ravensburg',9.6,47.78],['89','Ulm',10.0,48.4],['90','Nürnberg',11.08,49.45],['91','Erlangen',10.7,49.6],['92','Weiden',12.1,49.6],['93','Regensburg',12.1,49.02],['94','Passau',13.3,48.6],['95','Bayreuth',11.65,50.0],['96','Bamberg',10.9,50.05],['97','Würzburg',9.95,49.8],['98','Suhl',10.7,50.6],['99','Erfurt',11.03,50.98]];
 const BIG = ['10','12','13','20','22','50','60','80','81','40','70','04','01','30','28','90','44','45','68'];
 const LN = { disk: 'Diskussionen', erf: 'Empfehlungen', tre: 'Treffen' };
@@ -2284,13 +2324,14 @@ function render(keepScroll) {
   if (view === 'news') { S.ftab = 'news'; history.replaceState(null, '', '#feed'); view = 'feed'; }
   if (!DEMO && !S.auth && !PUBLICV[view]) { view = 'start'; if (location.hash !== '#start') history.replaceState(null, '', '#start'); }
   if (view === 'start' && (DEMO || S.auth)) { view = 'feed'; history.replaceState(null, '', '#feed'); }
-  if (view === 'start') { render.last = 'start'; app.innerHTML = vLanding(); document.body.classList.add('lbody'); if (lastView !== 'start' && !keepScroll) window.scrollTo(0, 0); lastView = 'start'; save(); return; }
+  if (view === 'start') { render.last = 'start'; app.innerHTML = vLanding(); document.body.classList.add('lbody'); lsceneInit(); if (lastView !== 'start' && !keepScroll) window.scrollTo(0, 0); lastView = 'start'; save(); return; }
   document.body.classList.remove('lbody'); document.body.classList.toggle('guest', !DEMO && !S.auth);
   if (!VIEWS[view]) view = 'feed';
   if (S.layer === 'ges' || !LN[S.layer]) S.layer = 'disk';
   if (view === 'nachrichten' && render.last !== 'nachrichten') { S.ntab = S.forceDm ? 'dm' : 'notif'; S.forceDm = false; }
   if (view === 'kiezkarte' && render.last !== 'kiezkarte') { S.kstep = 1; S.zoom = 1; S.cx = 50; S.cy = 50; }
   if (view === 'rechner' && render.last !== 'rechner') S.ropen = {};
+  if (!DEMO && !S.auth && view === 'rechner') { const gy = window.scrollY; render.last = 'rechner'; document.body.classList.add('lbody'); app.innerHTML = '<div class="lpage lcalcp">' + lHead() + '<main class="lmain lcalcm">' + VIEWS.rechner() + '<section class="lband"><h2>Mehr als nur Rechner</h2><p>Mit einem kostenlosen Konto kannst du Fragen stellen, Leute aus deinem Stadtteil treffen und dich austauschen.</p><button class="btn lpink lbig" data-act="signup">Kostenlos registrieren</button></section></main>' + lFoot() + '</div>'; if (lastView !== 'rechner' && !keepScroll) window.scrollTo(0, 0); else window.scrollTo(0, gy); lastView = 'rechner'; save(); return; }
   if (S.mapLayer === 'bau') S.mapLayer = 'akt';
   if ((view === 'kiezkarte' || view === 'kiez') && render.last !== 'kiezkarte' && render.last !== 'kiez') { S.kz3open = false; S.kzo = {}; S.kzpg = 0; }
   render.last = view;
@@ -2366,7 +2407,8 @@ const ACT = {
   close: () => closeDlg(),
   toast: (el) => toast(el.dataset.msg)
 };
-document.addEventListener('click', (e) => { const el = e.target.closest('[data-act]'); if (!el) return; const f = ACT[el.dataset.act]; if (f) { e.preventDefault(); f(el); } });
+const GUESTNO = { navgo: 1, focusq: 1, go: 1, mpopen: 1, compose: 1, person: 1, follow: 1, dm: 1 };
+document.addEventListener('click', (e) => { const el = e.target.closest('[data-act]'); if (!el) return; const a = el.dataset.act; if (!DEMO && !S.auth && GUESTNO[a] && !(a === 'navgo' && (el.dataset.v === 'rechner' || el.dataset.v === 'start'))) { e.preventDefault(); if (ACT.signup) ACT.signup(el); return; } const f = ACT[a]; if (f) { e.preventDefault(); f(el); } });
 document.addEventListener('change', (e) => {
   if (e.target.id === 'cmpSel') { S.cmp = e.target.value; render(true); }
   if (e.target.name === 'askLay') { S.askLay = e.target.value; const af = document.getElementById('askForm'); if (af) af.className = 'askbox lay-' + e.target.value; const t = e.target.value === 'tre', d = document.getElementById('askDisk'), m = document.getElementById('askMeet'), i = document.getElementById('askIn'); if (d) d.hidden = t; if (m) m.hidden = !t; if (i && !t) i.placeholder = ASKPH[e.target.value](nameOf(curK())); }
@@ -2555,6 +2597,7 @@ const thumbDn = (on, sz) => '<svg width="' + (sz || 16) + '" height="' + (sz || 
 const hvOf = (k) => { const v = (S.helpful || {})[k]; return v === true ? 1 : v || 0; };
 const kHash = (k) => { let h = 7; for (let i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) % 9973; return h; };
 const lk = (k, base, sm) => { const v = hvOf(k), n = base + (v === 1 ? 1 : 0), z = sm ? 14 : 16; return '<div class="lkr' + (sm ? ' sm' : '') + '"><button type="button" class="lk heart' + (v === 1 ? ' on' : '') + '" data-act="hv" data-k="' + esc(k) + '" data-d="1" aria-pressed="' + (v === 1) + '" aria-label="Gefällt mir, ' + n + '">' + heartSvg(v === 1, z) + '<span>' + n + '</span></button><button type="button" class="lk dis' + (v === -1 ? ' on' : '') + '" data-act="hv" data-k="' + esc(k) + '" data-d="-1" aria-pressed="' + (v === -1) + '" aria-label="Gefällt mir nicht" title="Gefällt mir nicht. Wie oft das jemand bekommt, wird nirgends angezeigt.">' + thumbDn(v === -1, z) + '</button></div>'; };
+Object.assign(ACT, { ltop: () => { if ((location.hash || '#start') !== '#start') location.hash = 'start'; else window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } });
 Object.assign(ACT, { hv: (el) => { const k = el.dataset.k, d = +el.dataset.d; S.helpful = Object.assign({}, S.helpful, { [k]: hvOf(k) === d ? 0 : d }); render(true); } });
 const kkChip = (id) => { const t = kkLabel(id); return t ? '<button type="button" class="kkb" data-act="kkinfo" data-u="' + id + '" title="Was heißt das?">' + kkIco(13, '#2848A6', '#ECE6F9') + esc(t) + '</button>' : ''; };
 const weekKey = (d) => { d = new Date(d || Date.now()); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + 3 - (d.getDay() + 6) % 7); const y = new Date(d.getFullYear(), 0, 4); return d.getFullYear() + '-' + (1 + Math.round(((d - y) / 864e5 - 3 + (y.getDay() + 6) % 7) / 7)); };
@@ -3071,64 +3114,387 @@ const PUBLICV = { start: 1, rechner: 1 };
 const LROLES = ['Mieter*in', 'Vermieter*in', 'Eigentümer*in', 'Käufer*in', 'Verkäufer*in'];
 const LCITY = [['60', 'Frankfurt'], ['10', 'Berlin'], ['20', 'Hamburg'], ['80', 'München'], ['50', 'Köln'], ['04', 'Leipzig']];
 async function pwHash(pw) { try { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('roofmates:' + pw)); return Array.from(new Uint8Array(b)).map((x) => x.toString(16).padStart(2, '0')).join(''); } catch (e) { return String(pw.length); } }
+lsceneInit.tb = (cv) => { const t = cv.parentElement.querySelector('.lsctx'); return t ? t.offsetTop + t.offsetHeight : 0; };
+/* Pixel-Szene oben auf der Startseite: zwei Freunde auf Klappstühlen auf dem Dach, Sternennacht */
+function lsceneInit() {
+  const cv = document.getElementById('lsc'); if (!cv) return;
+  clearInterval(lsceneInit.t);
+  const cw = cv.parentElement.clientWidth || 600, ch = cv.parentElement.clientHeight || 500, p = cw < 600 ? 4 : cw < 1000 ? 5 : cw < 1500 ? 6 : 7;
+  const W = Math.ceil(cw / p), H = Math.ceil(ch / p);
+  cv.width = W; cv.height = H; cv.style.width = W * p + 'px'; cv.style.height = H * p + 'px';
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let a = 5; const r = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const BY = [0, .5, .75, .25], mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
+  const C = { sky: ['#070E26', '#0E193A', '#15245F', '#1F3380'], star: '#FBF8F3', star2: '#C9B8F0', moon: '#FBF8F3',
+    b: [{ t: '#3A57B8', l: '#2848A6', r: '#17286A' }, { t: '#2E4596', l: '#22397F', r: '#132256' }, { t: '#C9B8F0', l: '#2848A6', r: '#17286A' }, { t: '#33479A', l: '#1E2F6E', r: '#111C48' }],
+    win: '#101A45', lit: ['#FFD45E', '#FFE7A0', '#FFD45E', '#FFC93C'], house: { t: '#4A6AD0', l: '#2F52BE', r: '#1B3080', par: '#6A86E0' }, ol: '#060B1E' };
+  const HX = 50, HY = 50, HW = 22, HD = 20, HH = 26;
+  const OX = Math.round(W / 2) - 2, OY = Math.max(Math.round(H * 0.65) - 95, Math.ceil((lsceneInit.tb(cv) + 28) / p) - 66);
+  const S3 = (X, Y, Z) => [OX + 2 * (X - Y), OY + (X + Y) - Z];
+  const ctx = cv.getContext('2d'), hz = H * 0.55;
+  const sky = mk(), s = sky.getContext('2d');
+  for (let y = 0; y < H; y++) { const f = Math.min(2.999, y / hz * 3), i = Math.floor(f), fr = f - i; for (let x = 0; x < W; x++) { s.fillStyle = fr > BY[(x % 2) + (y % 2) * 2] ? C.sky[i + 1] : C.sky[i]; s.fillRect(x, y, 1, 1); } }
+  const stars = []; for (let i = 0; i < W * H * 0.02; i++) stars.push({ x: Math.floor(r() * W), y: Math.floor(r() * hz * 0.75), p: r() * 6.28, big: r() < 0.07 });
+  const city = mk(), c = city.getContext('2d'), wins = [];
+  const span = (g, col, x, y0, y1) => { if (y1 < y0) return; g.fillStyle = col; g.fillRect(x, Math.round(y0), 1, Math.round(y1) - Math.round(y0) + 1); };
+  function box(g, X0, Y0, Z0, wx, wy, h, col, withWin) {
+    const [fx, fy] = S3(X0 + wx, Y0 + wy, Z0);
+    for (let x = fx - 2 * wx; x <= fx + 2 * wy; x++) {
+      const bot = fy - Math.abs(x - fx) / 2;
+      if (h > 0) span(g, x < fx ? col.l : col.r, x, bot - h, bot);
+      span(g, col.t, x, fy - h - wx - wy + Math.abs(x - (fx - 2 * wx + 2 * wy)) / 2, bot - h);
+    }
+    if (withWin && h > 6) [[wx, -1, withWin], [wy, 1, withWin * 0.8]].forEach(([n, d, pr]) => {
+      for (let v = 4; v < h - 3; v += 6) for (let u = 2; u < n - 1; u += 4) {
+        const x = fx + d * 2 * u, y = fy - u - v;
+        const pts = [[x, y], [x + d, y], [x + 2 * d, y - 1], [x + 3 * d, y - 1], [x, y - 1], [x + d, y - 1], [x + 2 * d, y - 2], [x + 3 * d, y - 2]];
+        wins.push({ pts, lit: r() < pr, c: C.lit[Math.floor(r() * C.lit.length)], g });
+        g.fillStyle = C.win; pts.forEach((q) => g.fillRect(q[0], q[1], 1, 1));
+      }
+    });
+  }
+  function building(g, o) {
+    const { X0, Y0, wx, wy, h, ci, t } = o;
+    const col = C.b[ci]; box(g, X0, Y0, 0, wx, wy, h, col, 0.22);
+    const cx = X0 + Math.floor(wx / 2), cy = Y0 + Math.floor(wy / 2);
+    if (t === 1) { for (let k = 1; k <= Math.floor(Math.min(wx, wy) / 2); k++) box(g, X0 + k, Y0 + k, h + k - 1, wx - 2 * k, wy - 2 * k, 1, col, 0); }
+    else if (t === 2) { for (let k = 1; k <= Math.floor(wy / 2); k++) box(g, X0, Y0 + k, h + k - 1, wx, wy - 2 * k, 1, col, 0); }
+    else if (t === 3) box(g, X0 + 2, Y0 + 2, h, wx - 4, wy - 4, 6, col, 0.3);
+    else if (t === 4) { box(g, cx - 1, cy - 1, h, 3, 3, 3, col, 0); const [ax, ay] = S3(cx, cy, h + 3); span(g, col.t, ax, ay - 7, ay); }
+    if (o.ppl) {
+      const [qx, qy] = o.q;
+      {
+        const n = 2 + (r() < 0.45 ? 1 : 0), sit = r() < 0.3;
+        const shirts = ['#FF6B6B', '#FFD45E', '#4ECB71', '#3FC1E8', '#F49AC1', '#C9B8F0', '#FF9F43', '#FBF8F3'], pants = ['#16224F', '#2848A6', '#3B2A20', '#7A4A2E'];
+        const hairs = ['#2A1C14', '#7A4A2E', '#F49AC1', '#0E193A', '#FFD45E'], skins = ['#F6CFAA', '#B9785A', '#E0A57E', '#8A5A3C'];
+        const spots = [[-4, -1], [3, -2], [0, 2]].slice(0, n).sort((u, v) => u[1] - v[1]);
+        for (let i = 0; i < n; i++) {
+          const sh = shirts[Math.floor(r() * shirts.length)], pa = pants[Math.floor(r() * 4)], hr = hairs[Math.floor(r() * 5)], sk = skins[Math.floor(r() * 4)], wave = !sit && r() < 0.3;
+          const m = sprite((set) => {
+            const row = (y, x0, x1, c) => { for (let k = x0; k <= x1; k++) set(k, y, c); };
+            const o = sit ? 3 : 0;
+            row(-11 + o, -1, 1, hr); set(-1, -10 + o, hr); row(-10 + o, 0, 1, sk); row(-9 + o, -1, 1, sk);
+            row(-8 + o, -1, 1, sh); row(-7 + o, -1, 1, sh); row(-6 + o, -1, 1, sh); row(-5 + o, -1, 1, sh);
+            set(-2, -8 + o, sh); set(-2, -7 + o, sh); set(-2, -6 + o, sk);
+            if (wave) { set(2, -8 + o, sh); set(2, -9 + o, sk); set(2, -10 + o, sk); } else { set(2, -8 + o, sh); set(2, -7 + o, sh); set(2, -6 + o, sk); }
+            if (sit) { row(-1, -1, 2, pa); set(2, 0, pa); set(3, 0, pa); }
+            else { for (let y = -4; y <= -1; y++) { set(-1, y, pa); set(1, y, pa); } set(-1, 0, '#FBF8F3'); set(1, 0, '#FBF8F3'); }
+          }, C.ol);
+          const ox = Math.round(qx + spots[i][0] - (n > 2 ? 1 : 0)), oy = Math.round(qy + spots[i][1]);
+          m.forEach((col, k) => { const [x, y] = k.split(',').map(Number); g.fillStyle = col; g.fillRect(ox + x, oy + y, 1, 1); });
+        }
+      }
+    }
+  }
+  const mr = 6, mx = Math.round(W * 0.86), my = Math.min(Math.round(H * 0.42), Math.round(lsceneInit.tb(cv) / p) + mr + 4);
+  const list = [], reach = Math.ceil(Math.max(W / 4, H)) + 40;
+  for (let X0 = -reach; X0 < 120 + reach; X0 += 13) for (let Y0 = -reach; Y0 < 120 + reach; Y0 += 13) {
+    const wx = 8 + Math.floor(r() * 3), wy = 8 + Math.floor(r() * 3), d = X0 + wx + Y0 + wy;
+    if (X0 + wx > HX - 3 && X0 < HX + HW + 3 && Y0 + wy > HY - 3 && Y0 < HY + HD + 3) continue;
+    const [sx, sy] = S3(X0 + wx, Y0 + wy, 0);
+    if (sx - 2 * wx > W + 4 || sx + 2 * wy < -4 || sy - wx - wy > H + 4 || sy - wx - wy < H * 0.3) continue;
+    const near = d > HX + HY + 8, top = near ? (sy - wx - wy - (4 + r() * 10)) : (H * (0.17 + r() * 0.22));
+    let h = Math.round(sy - wx - wy - (sx + 2 * wy > mx - mr - 4 && sx - 2 * wx < mx + mr + 4 ? Math.max(top, my + mr + 9) : top)); if (near) h = Math.min(h, HH - 6); if (h < 5) h = 5; if (sx + 2 * wy > mx - mr - 4 && sx - 2 * wx < mx + mr + 4 && sy - wx - wy - h < my + mr + 9) continue;
+    list.push({ X0, Y0, wx, wy, h, ci: r() < 0.12 ? 2 : [0, 1, 3][Math.floor(r() * 3)], d, sx, sy, t: Math.floor(r() * 5) });
+  }
+  list.sort((m, n) => m.d - n.d);
+  const lim = HX + HY + HW + HD;
+  const tbs = lsceneInit.tb(cv) / p, [hcx, hcy] = S3(HX + HW / 2, HY + HD / 2, HH);
+  const topOf = (o) => o.sy - o.wx - o.wy - o.h;
+  const cands = list.filter((o) => o.t !== 1 && o.t !== 2).map((o) => { o.q = o.t === 0 ? S3(o.X0 + o.wx / 2, o.Y0 + o.wy / 2, o.h) : S3(o.X0 + o.wx - 2, o.Y0 + o.wy - 2, o.h); return o; })
+    .filter((o) => { const [x, y] = o.q; return x > 8 && x < W - 8 && y - 14 > tbs + 4 && y < H - 8 && !(Math.abs(x - hcx) < 36 && Math.abs(y - hcy) < 40) && !(Math.abs(x - mx) < 14 && y - 14 < my + mr + 2)
+      && !list.some((o2) => o2.d > o.d && x + 5 > o2.sx - 2 * o2.wx && x - 5 < o2.sx + 2 * o2.wy && topOf(o2) < y && o2.sy > y - 14); });
+  for (let i = cands.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [cands[i], cands[j]] = [cands[j], cands[i]]; }
+  const picked = [], D = Math.max(30, Math.min(W, H) / 3), maxG = Math.max(3, Math.round(W * H / 5200));
+  cands.forEach((o) => { if (picked.length < maxG && picked.every((u) => Math.hypot(u.q[0] - o.q[0], (u.q[1] - o.q[1]) * 1.4) >= D)) { o.ppl = true; picked.push(o); } });
+  list.forEach((o) => { if (o.d <= lim) building(c, o); });
+  const fg = mk(), g = fg.getContext('2d'), par = { t: C.house.par, l: C.house.l, r: C.house.r };
+  box(g, HX, HY, 0, HW, HD, HH, C.house, 0.3);
+  box(g, HX, HY, HH, HW, 1, 2, par, 0); box(g, HX, HY, HH, 1, HD, 2, par, 0);
+  box(g, HX + HW - 1, HY, HH, 1, HD, 2, par, 0); box(g, HX, HY + HD - 1, HH, HW, 1, 2, par, 0);
+  box(g, HX + 2, HY + 2, HH, 6, 5, 8, par, 0);
+  const [dx, dy] = S3(HX + 8, HY + 4, HH); g.fillStyle = C.lit[0]; g.fillRect(dx + 2, dy - 6, 2, 4);
+  list.forEach((o) => { if (o.d > lim) building(g, o); });
+  const top = mk(), tg = top.getContext('2d');
+  function sprite(build,ol){const m=new Map();const set=(x,y,c)=>m.set(x+','+y,c);build(set);const o=[];m.forEach((c,k)=>{const[x,y]=k.split(',').map(Number);[[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{const kk=(x+a)+','+(y+b);if(!m.has(kk))o.push(kk)})});o.forEach(k=>{if(!m.has(k))m.set(k,ol)});return m}
+  function line(set,x0,y0,x1,y1,c){const dx=Math.abs(x1-x0),dy=-Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1;let e=dx+dy;for(;;){set(x0,y0,c);if(x0===x1&&y0===y1)break;const e2=2*e;if(e2>=dy){e+=dy;x0+=sx}if(e2<=dx){e+=dx;y0+=sy}}}
+  function rect(set,x,y,w,h,c){for(let i=0;i<w;i++)for(let j=0;j<h;j++)set(x+i,y+j,c)}
+  // sitting person in camping chair, facing right. o.look: 'right' | 'left'
+  function seated(o){return sprite(set=>{
+   const fr=o.frame,fa=o.fabric,fa2=o.fabric2;
+   // chair back legs + frame
+   line(set,3,27,9,19,fr);line(set,9,27,3,19,fr);line(set,10,27,15,20,fr);line(set,15,27,10,20,fr);
+   // backrest (behind body)
+   rect(set,1,9,4,11,fa);for(let y=10;y<20;y+=3)rect(set,1,y,4,1,fa2);line(set,1,8,1,20,fr);
+   // seat (sagging)
+   rect(set,3,19,13,2,fa);set(4,21,fa);for(let x=5;x<14;x++)set(x,21,fa2);
+   // torso
+   rect(set,5,10,6,9,o.shirt);rect(set,5,17,6,2,o.shirt2);
+   // head
+   for(let y=0;y<=8;y++)for(let x=3;x<=12;x++){const dx=x-7.5,dy=y-4.2;if(dx*dx/(4.6*4.6)+dy*dy/(4.3*4.3)<=1)set(x,y,o.skin)}
+   // hair
+   const lk=o.look==='left';
+   for(let y=0;y<=8;y++)for(let x=3;x<=12;x++){const dx=x-7.5,dy=y-4.2;if(dx*dx/(4.6*4.6)+dy*dy/(4.3*4.3)<=1){const back=lk?x>=9:x<=6;if(y<=1||back||(o.long&&(lk?x>=8:x<=7)&&y<=7))set(x,y,o.hair)}}
+   if(o.long){rect(set,lk?11:3,4,2,6,o.hair)}
+   if(o.curly){[[4,0],[6,-1],[9,-1],[11,0],[3,2],[12,2]].forEach(([x,y])=>set(x,y,o.hair))}
+   // face
+   if(lk){set(5,4,o.ol);set(4,6,o.cheek);set(5,7,o.mouth)}else{set(10,4,o.ol);set(11,6,o.cheek);set(10,7,o.mouth)}
+   set(lk?3:12,5,o.skin);
+   rect(set,7,9,2,1,o.skin);
+   // thighs forward, shins down
+   rect(set,8,17,9,3,o.pants);rect(set,15,19,3,6,o.pants);rect(set,15,19,1,6,o.pants2);
+   // shoe
+   rect(set,15,25,5,2,o.shoe);set(19,25,o.shoe2);rect(set,15,26,5,1,o.shoe2);
+   // armrest
+   line(set,4,15,14,15,fr);line(set,14,15,14,19,fr);
+   // arm with cup
+   rect(set,8,11,3,4,o.shirt2);rect(set,10,14,4,2,o.shirt);rect(set,14,13,2,2,o.skin);
+   if(o.cup){rect(set,14,10,2,3,o.cup);set(14,10,'#FBF8F3')}
+  },o.ol)}
+  const OL = C.ol;
+  const A = { ol: OL, hair: '#7A4A2E', long: true, skin: '#F6CFAA', cheek: '#F49AC1', mouth: '#C2577F', shirt: '#C9B8F0', shirt2: '#B3A0E3', pants: '#2848A6', pants2: '#1E3A8F', shoe: '#FBF8F3', shoe2: '#C9B8F0', frame: '#9FB2E8', fabric: '#F49AC1', fabric2: '#E07FAA', look: 'right', cup: '#F49AC1' };
+  const B = { ol: OL, hair: '#2A1C14', curly: true, skin: '#B9785A', cheek: '#A0604A', mouth: '#6E3A2A', shirt: '#FBF8F3', shirt2: '#E2DDF2', pants: '#16224F', pants2: '#0E193A', shoe: '#F49AC1', shoe2: '#E07FAA', frame: '#9FB2E8', fabric: '#C9B8F0', fabric2: '#B3A0E3', look: 'right', cup: '#FBF8F3' };
+  const put = (m, ox, oy) => m.forEach((col, k) => { const [x, y] = k.split(',').map(Number); tg.fillStyle = col; tg.fillRect(ox + x, oy + y, 1, 1); });
+  const [rx, ry] = S3(HX + HW / 2 + 2, HY + HD / 2 + 2, HH);
+  const mir = (m) => { const n = new Map(); m.forEach((col, k) => { const [x, y] = k.split(',').map(Number); n.set((20 - x) + ',' + y, col); }); return n; };
+  put(seated(A), Math.round(rx - 26), Math.round(ry - 27));
+  put(mir(seated(B)), Math.round(rx + 2), Math.round(ry - 22));
+  let shoot = null, f = 0;
+  function frame() {
+    if (!cv.isConnected) { clearInterval(lsceneInit.t); return; }
+    ctx.drawImage(sky, 0, 0);
+    stars.forEach((st) => { const on = RM ? 1 : Math.sin(st.p + f * 0.06); if (on > -0.85) { ctx.fillStyle = on > -0.2 ? C.star : C.star2; ctx.fillRect(st.x, st.y, 1, 1); if (st.big) { ctx.fillRect(st.x - 1, st.y, 3, 1); ctx.fillRect(st.x, st.y - 1, 1, 3); } } });
+    ctx.fillStyle = C.moon;
+    for (let y = -mr; y <= mr; y++) for (let x = -mr; x <= mr; x++) if (x * x + y * y <= mr * mr && !((x - mr * 0.55) ** 2 + (y - mr * 0.25) ** 2 <= mr * mr * 0.8)) ctx.fillRect(mx + x, my + y, 1, 1);
+    if (!RM) {
+      if (!shoot && Math.random() < 0.02) shoot = { x: Math.floor(W * (0.3 + Math.random() * 0.5)), y: Math.floor(Math.random() * hz * 0.3), t: 0 };
+      if (shoot) { for (let k = 0; k < 6; k++) { ctx.fillStyle = k < 3 ? C.star : C.star2; ctx.fillRect(shoot.x - shoot.t * 2 + k, shoot.y + shoot.t - Math.floor(k / 2), 1, 1); } if (++shoot.t > 14) shoot = null; }
+      if (Math.random() < 0.3) { const w = wins[Math.floor(Math.random() * wins.length)]; if (w) w.lit = !w.lit; }
+    }
+    const lit = (layer) => wins.forEach((w) => { if (w.lit && w.g === layer) { ctx.fillStyle = w.c; w.pts.forEach((q) => ctx.fillRect(q[0], q[1], 1, 1)); } });
+    ctx.drawImage(city, 0, 0); lit(c); ctx.drawImage(fg, 0, 0); lit(g); ctx.drawImage(top, 0, 0); f++;
+  }
+  frame(); if (!RM) lsceneInit.t = setInterval(frame, 140);
+  lsceneInit.w = cw; lsceneInit.h = ch;
+}
+addEventListener('resize', () => { clearTimeout(lsceneInit.rt); lsceneInit.rt = setTimeout(() => { const cv = document.getElementById('lsc'); if (cv && (cv.parentElement.clientWidth !== lsceneInit.w || cv.parentElement.clientHeight !== lsceneInit.h)) lsceneInit(); }, 150); });
+function lHead() {
+  return '<header class="lphead"><a class="lplogo" href="#start" data-act="ltop" aria-label="roofmates Startseite">' + LOGO + '</a><div class="lhr"><button class="lhlog" data-act="login">Einloggen</button><button class="btn lpink" data-act="signup"><span class="lhfree">Kostenlos registrieren</span><span class="lhreg">Registrieren</span></button></div></header>';
+}
+function lFoot() {
+  return '<footer class="lfoot"><span><b>roofmates</b> · Alles unter einem Dach · Ein Angebot der <a href="https://www.fairkaufswerkstatt.de/">FAIRkaufswerkstatt</a></span><span><button class="lfr" data-act="lrules">Community-Richtlinien</button> · Keine Rechts-, Steuer- oder Finanzierungsberatung im Einzelfall</span></footer>';
+}
 function vLanding() {
   const eur = (v, d) => v.toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
   const lc = S.lcity && KSTAT[S.lcity] ? S.lcity : '60', st = KSTAT[lc], cn = LCITY.find((c) => c[0] === lc)[1];
-  const head = '<header class="lphead"><a class="lplogo" href="#start" aria-label="roofmates Startseite">' + LOGO + '</a><div class="lhr"><button class="lhlog" data-act="login">Einloggen</button><button class="btn lpink" data-act="signup">Registrieren</button></div></header>';
+  const head = lHead();
   const tiles = [['Kaufen', 'kf'], ['Verkaufen', 'vk'], ['Mieten', 'mi'], ['Vermieten', 'vm']];
   const roof = '<div class="lroof" aria-hidden="true"><svg class="lroofsvg" viewBox="0 0 400 150" preserveAspectRatio="none"><path d="M14 146 L200 14 L386 146" fill="none" stroke="#F49AC1" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><rect x="292" y="34" width="30" height="58" rx="6" fill="#C9B8F0"/></svg><div class="lrgrid">' + tiles.map((t) => '<span class="lrt ' + t[1] + '">' + t[0] + '</span>').join('') + '</div><div class="lrbase"></div></div>';
-  const hero = '<section class="lhero"><div class="lhtx"><div class="leye">Die Community rund ums Wohnen</div><h1>Alles unter <span>einem Dach.</span></h1><p>Frag Leute aus deinem Kiez, teil deine Erfahrungen beim Kaufen, Verkaufen, Mieten und Vermieten und rechne mit kostenlosen Rechnern nach.</p><div class="lpcta"><button class="btn lpink lbig" data-act="signup">Kostenlos registrieren</button><button class="btn lghost lbig" data-act="login">Ich habe schon ein Konto</button></div><ul class="ltrust"><li>' + ico('check', 16) + 'Kostenlos</li><li>' + ico('check', 16) + 'Auf Wunsch anonym posten</li><li>' + ico('check', 16) + 'Ein Angebot der FAIRkaufswerkstatt</li></ul></div>' + roof + '</section>';
-  const feat = [['map', 'Dein Kiez', 'Jeder Stadtteil hat eine eigene Seite: mit Kiez-Steckbrief, Zahlen aus Mietspiegel und Marktberichten und den Fragen deiner Nachbarn.'], ['com', 'Fragen und Erfahrungen', 'Stell Fragen, hilf anderen weiter und lies, wie Kauf, Verkauf oder Wohnungssuche bei anderen wirklich gelaufen sind.'], ['calc', 'Kostenlose Rechner', 'Kaufnebenkosten, Mietpreis-Check und Mietrendite: schnell gerechnet, auch ohne Konto.']];
-  const feats = '<section class="lsec"><h2 class="lh2">Was du bei roofmates findest</h2><div class="lfeat">' + feat.map((f, i) => '<div class="lfc"><span class="lfi">' + ico(f[0], 22) + '</span><h3>' + f[1] + '</h3><p>' + f[2] + '</p>' + (i === 2 ? '<a class="lfl" href="#rechner">Zu den Rechnern ›</a>' : '') + '</div>').join('') + '</div></section>';
-  const num = (lab, v, unit, src) => '<div class="lnum"><div class="lnl">' + lab + '</div><div class="lnv">' + v + '<small>' + unit + '</small></div><div class="lns">' + src + '</div></div>';
-  const nums = '<section class="lsec lnums"><div class="lnh"><div><div class="leye">Echte Zahlen statt Bauchgefühl</div><h2 class="lh2">Was Wohnen in ' + esc(cn) + ' kostet</h2></div><div class="lcity" role="tablist" aria-label="Stadt">' + LCITY.map((c) => '<button role="tab" aria-selected="' + (c[0] === lc) + '" class="' + (c[0] === lc ? 'on' : '') + '" data-act="lcity" data-k="' + c[0] + '">' + c[1] + '</button>').join('') + '</div></div><div class="lngrid">' + (st.ms[0] != null ? num('Mietspiegel', eur(st.ms[0], 2), ' €/m²', 'Mietspiegel ' + st.ms[1]) : num('Preisentwicklung Kauf', (st.pe[0] > 0 ? '+' : '') + eur(st.pe[0], 1), ' %', 'zum Vorjahr, ' + st.pe[1])) + num('Angebotsmiete', eur(st.am[0], 2), ' €/m²', 'immowelt, Q3 ' + st.am[1]) + num('Kaufpreis Wohnung', eur(st.kp[0], 0), ' €/m²', 'Angebote, immowelt Q3 ' + st.kp[1]) + num('Grundsteuer-Hebesatz', eur(st.hs[0], st.hs[0] % 1 ? 2 : 0), ' %', 'Hebesatzsatzung ' + st.hs[1]) + '</div><p class="lnf">Mehr Zahlen, auch für einzelne Stadtteile, findest du nach dem Registrieren auf jeder Kiez-Seite.</p></section>';
+  const hero = '<section class="lhero lscene"><canvas id="lsc" aria-hidden="true"></canvas><div class="lsctx"><h1>Wohnfragen? Frag deine <span>Roofmates.</span></h1><p>Echte Antworten von Leuten aus deinem Stadtteil.</p><button class="btn lpink lbig" data-act="signup">Kostenlos registrieren</button></div><button class="lscroll" aria-label="Nach unten scrollen" onclick="this.parentElement.nextElementSibling.scrollIntoView({behavior:\'smooth\'})"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></section>';
+  const feat = [
+    ['map', 'Dein Stadtteil', 'Wie lebt es sich hier wirklich? Dein Stadtteil hat eine eigene Seite mit Bewertungen von Anwohnern, Zahlen zu Mieten und allem, was gerade los ist.'],
+    ['com', 'Fragen stellen', 'Mietvertrag, Nebenkosten oder der erste Hauskauf: Stell deine Frage und Leute, die das schon erlebt haben, antworten dir.'],
+    ['book', 'Erfahrungen', 'Echte Geschichten statt Hochglanz: So lief die Wohnungssuche, der Kauf oder der Umzug bei anderen, mit allen Tipps und Stolpersteinen.'],
+    ['cal', 'Treffen', 'Lern Leute aus deinem Stadtteil auch im echten Leben kennen.'],
+    ['heart', 'Profis empfehlen', 'Guter Handwerker, faire Hausverwaltung, pünktliche Umzugsfirma? Empfiehl sie weiter oder frag nach Tipps aus deiner Nähe.'],
+    ['send', 'Vernetzen', 'Folg Leuten mit guten Tipps und schreib ihnen direkt und privat.'],
+    ['check', 'Umfragen', 'Stimm ab und sieh, was dein Stadtteil denkt.'],
+    ['news', 'Immo-News', 'Neuigkeiten von Redaktionen und verifizierten Profis.'],
+    ['pin', 'Kiezkarte', 'Treffen, Baustellen und Neubauten auf einen Blick.'],
+    ['cmp', 'Stadtteile vergleichen', 'Stell Stadtteile nebeneinander, bevor du dich entscheidest.'],
+    ['calc', 'Kostenlose Rechner', 'Kaufnebenkosten, Mietpreis-Check und Mietrendite, auch ohne Konto.', '#rechner'],
+    ['shield', 'Privat bleiben', 'Du trittst mit Benutzernamen auf, dein echter Name bleibt privat.']];
+  const feats = '<section class="lsec lfeats"><div class="lfhd"><span class="lfree">' + ico('check', 16) + 'Komplett kostenlos</span><h2 class="lh2">Deutschlands Plattform für alle, die wohnen</h2><p>Ob du mietest, kaufst, vermietest oder verkaufst: roofmates ist Social Media fürs Wohnen. Hier tauschst du dich mit Leuten aus deinem Stadtteil aus, alles an einem Ort und für alle kostenlos.</p></div><div class="lfeat">' + feat.map((f, i) => '<div class="lfc c' + (i % 4) + '"><span class="lfi">' + ico(f[0], 22) + '</span><h3>' + f[1] + '</h3><p>' + f[2] + '</p>' + (f[3] ? '<a class="lfl" href="' + f[3] + '">Ausprobieren ›</a>' : '') + '</div>').join('') + '</div></section>';
   const steps = '<section class="lsec"><h2 class="lh2">So einfach geht’s</h2><ol class="lsteps"><li><b>Konto anlegen</b><span>Benutzername, E-Mail, Passwort. Dein echter Name bleibt privat.</span></li><li><b>Kiez wählen</b><span>Such deine Stadt und deinen Stadtteil und tritt ihm bei.</span></li><li><b>Mitreden</b><span>Frag, antworte, stimm ab und triff Leute aus deiner Nachbarschaft.</span></li></ol></section>';
   const band = '<section class="lband"><h2>Bereit für deinen Kiez?</h2><p>Die Anmeldung dauert keine Minute und ist kostenlos.</p><button class="btn lpink lbig" data-act="signup">Jetzt registrieren</button></section>';
-  const foot = '<footer class="lfoot"><span><b>roofmates</b> · Alles unter einem Dach · Ein Angebot der <a href="https://www.fairkaufswerkstatt.de/">FAIRkaufswerkstatt</a></span><span><button class="lfr" data-act="lrules">Community-Richtlinien</button> · Keine Rechts-, Steuer- oder Finanzierungsberatung im Einzelfall</span></footer>';
-  return '<div class="lpage">' + head + '<main class="lmain">' + hero + feats + nums + steps + band + '</main>' + foot + '</div>';
+  const foot = lFoot();
+  return '<div class="lpage">' + head + '<main class="lmain">' + hero + feats + steps + band + '</main>' + foot + '</div>';
 }
+const SBDOWN = () => !!SUPA.url && !SB;
+const SBMSG = { down: 'Die Anmeldung ist gerade nicht erreichbar. Bitte versuch es in ein paar Minuten noch einmal.', net: 'Keine Verbindung zum Server. Prüf dein Internet und versuch es noch einmal.', link: 'Der Link ist abgelaufen oder wurde schon benutzt. Fordere einfach einen neuen an.' };
+const appUrl = (q) => location.origin + location.pathname + (q || '');
 function authDlg(mode, err, val) {
   const v = val || {}, e = err || {};
   const fe = (k) => e[k] ? '<span class="lerr" role="alert">' + e[k] + '</span>' : '';
-  const pw = '<div class="lfld"><label for="lpw">Passwort</label><div class="lpww"><input id="lpw" name="pw" type="password" autocomplete="' + (mode === 'signup' ? 'new-password' : 'current-password') + '" ' + (mode === 'signup' ? 'minlength="8" ' : '') + 'required' + (e.pw ? ' aria-invalid="true"' : '') + '><button type="button" class="lpwt" data-act="lpwtog" aria-label="Passwort anzeigen">' + ico('eye', 18) + '</button></div>' + (e.pw ? fe('pw') : mode === 'signup' ? '<span class="lhint">Mindestens 8 Zeichen.</span>' : '') + '</div>';
+  const top = (eye, h) => '<button type="button" class="xbtn ldx" data-act="close" aria-label="Schließen">×</button><div class="leye">' + eye + '</div><h2>' + h + '</h2>' + (e.all ? '<p class="lerr lerrb" role="alert">' + e.all + (e.resend ? ' <button type="button" class="lrs" data-act="lresend" data-m="' + esc(v.mail || '') + '">Bestätigungs-Mail erneut senden</button>' : '') + '</p>' : '') + (e.info ? '<p class="linfo" role="status">' + e.info + '</p>' : '');
+  const pwf = (id, name, lab, ac, hint, ek) => '<div class="lfld"><label for="' + id + '">' + lab + '</label><div class="lpww"><input id="' + id + '" name="' + name + '" type="password" autocomplete="' + ac + '" required' + (e[ek] ? ' aria-invalid="true"' : '') + '><button type="button" class="lpwt" data-act="lpwtog" aria-label="Passwort anzeigen">' + ico('eye', 18) + '</button></div>' + (e[ek] ? fe(ek) : hint ? '<span class="lhint">' + hint + '</span>' : '') + '</div>';
+  const pw = pwf('lpw', 'pw', 'Passwort', mode === 'signup' ? 'new-password' : 'current-password', mode === 'signup' ? 'Mindestens 8 Zeichen.' : '', 'pw');
   const mail = '<div class="lfld"><label for="lmail">E-Mail</label><input id="lmail" name="mail" type="email" autocomplete="email" required value="' + esc(v.mail || '') + '"' + (e.mail ? ' aria-invalid="true"' : '') + '>' + fe('mail') + '</div>';
-  if (mode === 'login') return '<form class="ldlg" id="loginForm" novalidate><button type="button" class="xbtn ldx" data-act="close" aria-label="Schließen">×</button><div class="leye">Willkommen zurück</div><h2>Einloggen</h2>' + (e.all ? '<p class="lerr lerrb" role="alert">' + e.all + '</p>' : '') + mail + pw + '<button type="button" class="lfor" data-act="lforgot">Passwort vergessen?</button><button type="submit" class="btn lpsub">Einloggen</button><p class="lsw">Neu hier? <button type="button" data-act="signup">Kostenlos registrieren</button></p></form>';
+  const busy = '<span class="lspin" aria-hidden="true"></span>';
+  if (mode === 'login') return '<form class="ldlg" id="loginForm" novalidate>' + top('Willkommen zurück', 'Einloggen') + mail + pw + '<button type="button" class="lfor" data-act="lforgot">Passwort vergessen?</button><button type="submit" class="btn lpsub">' + busy + '<span>Einloggen</span></button><p class="lsw">Neu hier? <button type="button" data-act="signup">Kostenlos registrieren</button></p></form>';
+  if (mode === 'forgot') return '<form class="ldlg" id="forgotForm" novalidate>' + top('Kein Problem', 'Passwort vergessen?') + (e.done ? '' : '<p class="ltxt">Gib die E-Mail-Adresse deines Kontos ein. Wir schicken dir einen Link, mit dem du ein neues Passwort festlegst.</p>' + mail + '<button type="submit" class="btn lpsub">' + busy + '<span>Link schicken</span></button>') + '<p class="lsw"><button type="button" data-act="login">Zurück zum Einloggen</button></p></form>';
+  if (mode === 'reset') return '<form class="ldlg" id="resetForm" novalidate>' + top('Fast geschafft', 'Neues Passwort festlegen') + pwf('lpw', 'pw', 'Neues Passwort', 'new-password', 'Mindestens 8 Zeichen.', 'pw') + pwf('lpw2', 'pw2', 'Passwort wiederholen', 'new-password', '', 'pw2') + '<button type="submit" class="btn lpsub">' + busy + '<span>Passwort speichern</span></button></form>';
+  if (mode === 'sent') return '<div class="ldlg">' + top('Fast geschafft', 'Schau in dein Postfach') + '<p class="ltxt">Wir haben dir eine E-Mail an <b>' + esc(v.mail || '') + '</b> geschickt. Klick auf den Link darin, um dein Konto zu bestätigen. Danach bist du direkt eingeloggt.</p><p class="lhint">Nichts angekommen? Schau auch im Spam-Ordner nach. Die Mail kommt von roofmates.</p><button type="button" class="btn lpsub" data-act="close">Alles klar</button><p class="lsw"><button type="button" data-act="lresend" data-m="' + esc(v.mail || '') + '">Mail noch einmal senden</button></p></div>';
+  if (mode === 'delete') return '<form class="ldlg" id="deleteForm" novalidate>' + top('Konto', 'Konto löschen?') + '<p class="ltxt">Dein Konto und dein Profil werden endgültig gelöscht. Das lässt sich nicht rückgängig machen.</p><label class="lagree"><input type="checkbox" name="ok" required><span>Ja, ich möchte mein Konto endgültig löschen.</span></label>' + fe('ok') + '<button type="submit" class="btn lpsub ldel">' + busy + '<span>Konto endgültig löschen</span></button><p class="lsw"><button type="button" data-act="close">Abbrechen</button></p></form>';
   const roles = v.roles || [];
-  return '<form class="ldlg" id="signupForm" novalidate><button type="button" class="xbtn ldx" data-act="close" aria-label="Schließen">×</button><div class="leye">Kostenlos mitmachen</div><h2>Konto erstellen</h2>' + (e.all ? '<p class="lerr lerrb" role="alert">' + e.all + '</p>' : '') + '<div class="lfld"><label for="luser">Benutzername</label><div class="luw"><span aria-hidden="true">@</span><input id="luser" name="user" autocomplete="username" required maxlength="20" value="' + esc(v.user || '') + '"' + (e.user ? ' aria-invalid="true"' : '') + '></div>' + (e.user ? fe('user') : '<span class="lhint">So sehen dich die anderen. 3 bis 20 Zeichen: Kleinbuchstaben, Zahlen, Punkt oder Unterstrich.</span>') + '</div>' + mail + pw + '<fieldset class="lfld lroles"><legend>Ich bin … <span class="lopt">(optional, mehreres möglich)</span></legend><div class="lchips">' + LROLES.map((r) => '<label class="lchip"><input type="checkbox" name="role" value="' + r + '"' + (roles.indexOf(r) >= 0 ? ' checked' : '') + '><span>' + r + '</span></label>').join('') + '</div></fieldset><label class="lagree"><input type="checkbox" name="ok" required' + (v.ok ? ' checked' : '') + '><span>Ich akzeptiere die <button type="button" data-act="lrules">Community-Richtlinien</button> und habe die Datenschutzhinweise gelesen.</span></label>' + fe('ok') + '<button type="submit" class="btn lpsub">Konto erstellen</button><p class="lsw">Schon dabei? <button type="button" data-act="login">Einloggen</button></p></form>';
+  return '<form class="ldlg" id="signupForm" novalidate>' + top('Kostenlos mitmachen', 'Konto erstellen') + '<div class="lfld"><label for="luser">Benutzername</label><div class="luw"><span aria-hidden="true">@</span><input id="luser" name="user" autocomplete="username" required maxlength="20" value="' + esc(v.user || '') + '"' + (e.user ? ' aria-invalid="true"' : '') + '></div>' + (e.user ? fe('user') : '<span class="lhint">So sehen dich die anderen. 3 bis 20 Zeichen: Kleinbuchstaben, Zahlen, Punkt oder Unterstrich.</span>') + '</div>' + mail + pw + '<fieldset class="lfld lroles"><legend>Ich bin … <span class="lopt">(optional, mehreres möglich)</span></legend><div class="lchips">' + LROLES.map((r) => '<label class="lchip"><input type="checkbox" name="role" value="' + r + '"' + (roles.indexOf(r) >= 0 ? ' checked' : '') + '><span>' + r + '</span></label>').join('') + '</div></fieldset><label class="lagree"><input type="checkbox" name="ok" required' + (v.ok ? ' checked' : '') + '><span>Ich akzeptiere die <button type="button" data-act="lrules">Community-Richtlinien</button> und habe die Datenschutzhinweise gelesen.</span></label>' + fe('ok') + '<button type="submit" class="btn lpsub">' + busy + '<span>Konto erstellen</span></button><p class="lsw">Schon dabei? <button type="button" data-act="login">Einloggen</button></p></form>';
 }
-function authOpen(mode, err, val) { openDlg(authDlg(mode, err, val)); dlg.classList.add('ldlgw'); setTimeout(() => { const f = dlg.querySelector('[aria-invalid="true"]') || dlg.querySelector('input'); if (f && matchMedia('(hover:hover)').matches) f.focus(); }, 30); }
-function authVals(f) { return { user: (f.user ? f.user.value : '').trim().replace(/^@/, '').toLowerCase(), mail: f.mail.value.trim(), pw: f.pw.value, roles: Array.from(f.querySelectorAll('[name=role]:checked')).map((x) => x.value), ok: f.ok ? f.ok.checked : false }; }
+function authOpen(mode, err, val) { openDlg(authDlg(mode, err, val)); dlg.classList.add('ldlgw'); setTimeout(() => { const f = dlg.querySelector('[aria-invalid="true"]') || dlg.querySelector('input:not([type=checkbox])'); if (f && matchMedia('(hover:hover)').matches) f.focus(); }, 30); }
+function authVals(f) { return { user: (f.user ? f.user.value : '').trim().replace(/^@/, '').toLowerCase(), mail: f.mail ? f.mail.value.trim() : '', pw: f.pw ? f.pw.value : '', pw2: f.pw2 ? f.pw2.value : '', roles: Array.from(f.querySelectorAll('[name=role]:checked')).map((x) => x.value), ok: f.ok ? f.ok.checked : false }; }
+/* Fehler von Supabase in verständliche Meldungen übersetzen */
+function sbErr(er) {
+  const c = (er && (er.code || '')) + ' ' + (er && (er.message || '')), st = er && er.status;
+  if (/fetch|network|Load failed/i.test(c) || st === 0) return { all: SBMSG.net };
+  if (/invalid_credentials|Invalid login/i.test(c)) return { all: 'E-Mail oder Passwort stimmen nicht. Prüf deine Eingabe oder setz dein Passwort zurück.' };
+  if (/email_not_confirmed|not confirmed/i.test(c)) return { all: 'Bitte bestätige zuerst deine E-Mail-Adresse. Den Link haben wir dir beim Registrieren geschickt.', resend: true };
+  if (/user_already_exists|already registered/i.test(c)) return { mail: 'Mit dieser E-Mail gibt es schon ein Konto. Log dich ein oder setz dein Passwort zurück.' };
+  if (/weak_password|Password should/i.test(c)) return { pw: 'Das Passwort ist zu schwach. Nimm mindestens 8 Zeichen, am besten mit Buchstaben und Zahlen.' };
+  if (/same_password|different from the old/i.test(c)) return { pw: 'Das neue Passwort muss sich vom alten unterscheiden.' };
+  if (/email_address_invalid|invalid format|Unable to validate email/i.test(c)) return { mail: 'Bitte gib eine gültige E-Mail-Adresse ein.' };
+  if (/rate_limit|rate limit|security purposes/i.test(c) || st === 429) return { all: 'Gerade gab es zu viele Versuche. Bitte warte ein paar Minuten und versuch es dann noch einmal.' };
+  if (/signup_disabled|Signups not allowed/i.test(c)) return { all: 'Neue Anmeldungen sind gerade pausiert. Bitte versuch es später noch einmal.' };
+  if (/Database error saving new user|duplicate key|profiles_username/i.test(c)) return { user: 'Dieser Benutzername ist schon vergeben.' };
+  if (/session_not_found|Auth session missing|otp_expired|expired/i.test(c)) return { all: SBMSG.link };
+  return { all: 'Das hat leider nicht geklappt. Bitte versuch es noch einmal.' };
+}
+/* Sitzung von Supabase in den Seitenzustand übernehmen */
+function sbApply(sess) {
+  if (!(sess && sess.user)) { S.auth = null; return; }
+  const u = sess.user, md = u.user_metadata || {}, un = String(md.username || u.email.split('@')[0]).toLowerCase();
+  if (S.uid && S.uid !== u.id) { const keep = { lcity: S.lcity }; S = Object.assign({}, DEF, keep); }
+  if (S.uid !== u.id || !S.me || S.me.user !== un) S.me = Object.assign({}, DEF.me, S.uid === u.id ? S.me : {}, { name: un, user: un, roles: Array.isArray(md.roles) ? md.roles : (S.me && S.me.roles) || [] });
+  S.uid = u.id; S.auth = { mail: u.email, id: u.id, t: Date.now() };
+}
+function sbLoad() {
+  return new Promise((res) => {
+    if (!SUPA.url || !SUPA.key) return res(null);
+    const mk = () => { try { return window.supabase.createClient(SUPA.url, SUPA.key, { auth: { flowType: 'pkce', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }); } catch (e) { return null; } };
+    if (window.RM_SB) return res(window.RM_SB);
+    if (window.supabase && window.supabase.createClient) return res(mk());
+    const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js'; sc.async = true;
+    sc.onload = () => res(mk()); sc.onerror = () => res(null); document.head.appendChild(sc);
+    setTimeout(() => res(null), 12000);
+  });
+}
+/* Links aus den E-Mails auswerten: Bestätigung, Passwort zurücksetzen, neue E-Mail */
+async function sbBoot() {
+  const q = new URLSearchParams(location.search), hs = location.hash.slice(1), hq = /(^|&)(error|access_token)=/.test(hs) ? new URLSearchParams(hs) : null;
+  const err = q.get('error_description') || q.get('error') || (hq && (hq.get('error_description') || hq.get('error')));
+  const th = q.get('token_hash'), ty = q.get('type'), code = q.get('code'), isReset = q.get('reset') === '1';
+  let note = null;
+  if (err) note = ['err', SBMSG.link];
+  else if (th && ty) { try { const r = await SB.auth.verifyOtp({ token_hash: th, type: ty }); note = r.error ? ['err', SBMSG.link] : [ty === 'recovery' ? 'reset' : ty === 'email_change' ? 'mail' : 'ok']; } catch (e) { note = ['err', SBMSG.net]; } }
+  let sess = null; try { sess = (await SB.auth.getSession()).data.session; } catch (e) {}
+  if (!note && code) note = sess ? [isReset ? 'reset' : 'ok'] : [isReset ? 'err' : 'conf', SBMSG.link];
+  if (q.toString() || hq) history.replaceState(null, '', location.pathname + (hq || !location.hash ? '#start' : location.hash));
+  sbApply(sess);
+  return note;
+}
+function sbNote(n) {
+  if (!n) return;
+  if (n[0] === 'ok' && S.auth) { S.welcomeClosed = false; location.hash = 'kiezkarte'; render(true); toast('Deine E-Mail ist bestätigt. Willkommen bei roofmates, @' + S.me.user + '!'); }
+  else if (n[0] === 'reset' && S.auth) authOpen('reset');
+  else if (n[0] === 'mail') toast('Deine neue E-Mail-Adresse ist bestätigt.');
+  else if (n[0] === 'conf') authOpen('login', { info: 'Deine E-Mail ist bestätigt. Du kannst dich jetzt einloggen.' });
+  else authOpen(n[0] === 'reset' ? 'forgot' : 'login', { all: n[1] || SBMSG.link });
+}
+function sbStart() {
+  if (!SUPA.url) { render(false); return; }
+  app.innerHTML = '<div class="lload" role="status"><span class="lspin"></span><span>roofmates wird geladen …</span></div>';
+  sbLoad().then(async (c) => {
+    SB = c;
+    if (!SB) { S.auth = null; render(false); return; }
+    let n = null; try { n = await sbBoot(); } catch (e) {}
+    render(false); sbNote(n);
+    SB.auth.onAuthStateChange((ev, sess) => {
+      if (ev === 'INITIAL_SESSION' || ev === 'TOKEN_REFRESHED') return;
+      const was = S.auth && S.auth.id; sbApply(sess); const now = S.auth && S.auth.id;
+      if (ev === 'PASSWORD_RECOVERY') { setTimeout(() => authOpen('reset'), 0); return; }
+      if (was !== now) setTimeout(() => render(true), 0);
+    });
+  });
+}
+function btnBusy(f, on) { const b = f.querySelector('[type=submit]'); if (b) { b.disabled = on; b.classList.toggle('busy', on); } }
 document.addEventListener('submit', async (e) => {
-  const f = e.target; if (f.id !== 'loginForm' && f.id !== 'signupForm') return; e.preventDefault();
-  const v = authVals(f), err = {}, mailOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.mail);
-  if (!mailOk) err.mail = 'Bitte gib eine gültige E-Mail-Adresse ein.';
-  if (f.id === 'signupForm') {
+  const f = e.target; if (!/^(loginForm|signupForm|forgotForm|resetForm|deleteForm)$/.test(f.id)) return; e.preventDefault();
+  if (f.dataset.busy) return;
+  const v = authVals(f), err = {}, mailOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.mail), id = f.id;
+  const mode = { loginForm: 'login', signupForm: 'signup', forgotForm: 'forgot', resetForm: 'reset', deleteForm: 'delete' }[id];
+  if ((id === 'loginForm' || id === 'signupForm' || id === 'forgotForm') && !mailOk) err.mail = 'Bitte gib eine gültige E-Mail-Adresse ein.';
+  if (id === 'signupForm') {
     if (!/^[a-z0-9._]{3,20}$/.test(v.user)) err.user = 'Bitte 3 bis 20 Zeichen: Kleinbuchstaben, Zahlen, Punkt oder Unterstrich.';
     if (v.pw.length < 8) err.pw = 'Das Passwort braucht mindestens 8 Zeichen.';
     if (!v.ok) err.ok = 'Bitte bestätige die Community-Richtlinien.';
-    if (Object.keys(err).length) { authOpen('signup', err, v); return; }
+  }
+  if (id === 'loginForm' && !v.pw) err.pw = 'Bitte gib dein Passwort ein.';
+  if (id === 'resetForm') { if (v.pw.length < 8) err.pw = 'Das Passwort braucht mindestens 8 Zeichen.'; else if (v.pw !== v.pw2) err.pw2 = 'Die beiden Passwörter stimmen nicht überein.'; }
+  if (id === 'deleteForm' && !v.ok) err.ok = 'Bitte bestätige, dass du dein Konto löschen möchtest.';
+  if (Object.keys(err).length) { authOpen(mode, err, v); return; }
+  if (SBDOWN()) { authOpen(mode, { all: SBMSG.down }, v); return; }
+  f.dataset.busy = '1'; btnBusy(f, true);
+  try {
+    if (SB) await sbSubmit(id, v); else await localSubmit(id, v);
+  } catch (x) { authOpen(mode, sbErr(x), v); }
+  finally { delete f.dataset.busy; btnBusy(f, false); }
+});
+const welcomeGo = (user) => { closeDlg(); S.welcomeClosed = false; location.hash = 'kiezkarte'; render(true); toast('Willkommen bei roofmates, @' + user + '! Such dir jetzt deinen Kiez aus.'); };
+const backGo = () => { closeDlg(); location.hash = 'feed'; render(true); toast('Schön, dass du wieder da bist, @' + (S.me.user || '') + '!'); };
+async function sbSubmit(id, v) {
+  if (id === 'signupForm') {
+    const fr = await SB.rpc('username_available', { u: v.user });
+    if (fr.error) { authOpen('signup', /function|schema cache|404/i.test(fr.error.message || '') ? { all: SBMSG.down } : sbErr(fr.error), v); return; }
+    if (fr.data === false) { authOpen('signup', { user: 'Dieser Benutzername ist schon vergeben.' }, v); return; }
+    const r = await SB.auth.signUp({ email: v.mail, password: v.pw, options: { emailRedirectTo: appUrl(), data: { username: v.user, roles: v.roles } } });
+    if (r.error) { authOpen('signup', sbErr(r.error), v); return; }
+    if (r.data.user && Array.isArray(r.data.user.identities) && r.data.user.identities.length === 0) { authOpen('signup', { mail: 'Mit dieser E-Mail gibt es schon ein Konto. Log dich ein oder setz dein Passwort zurück.' }, v); return; }
+    if (r.data.session) { sbApply(r.data.session); welcomeGo(v.user); return; }
+    authOpen('sent', null, { mail: v.mail }); return;
+  }
+  if (id === 'loginForm') {
+    const r = await SB.auth.signInWithPassword({ email: v.mail, password: v.pw });
+    if (r.error) { authOpen('login', sbErr(r.error), v); return; }
+    sbApply(r.data.session); backGo(); return;
+  }
+  if (id === 'forgotForm') {
+    const r = await SB.auth.resetPasswordForEmail(v.mail, { redirectTo: appUrl('?reset=1') });
+    if (r.error && !/rate|429/i.test((r.error.code || '') + r.error.message + r.error.status)) { authOpen('forgot', sbErr(r.error), v); return; }
+    if (r.error) { authOpen('forgot', sbErr(r.error), v); return; }
+    authOpen('forgot', { done: 1, info: 'Wenn es ein Konto mit dieser E-Mail gibt, haben wir dir gerade einen Link geschickt. Schau auch im Spam-Ordner nach.' }, v); return;
+  }
+  if (id === 'resetForm') {
+    const r = await SB.auth.updateUser({ password: v.pw });
+    if (r.error) { authOpen('reset', sbErr(r.error), v); return; }
+    closeDlg(); location.hash = 'feed'; render(true); toast('Dein neues Passwort ist gespeichert.'); return;
+  }
+  if (id === 'deleteForm') {
+    const r = await SB.rpc('delete_my_account');
+    if (r.error) { authOpen('delete', sbErr(r.error), v); return; }
+    try { await SB.auth.signOut({ scope: 'local' }); } catch (x) {}
+    accountGone(); return;
+  }
+}
+async function localSubmit(id, v) {
+  if (id === 'signupForm') {
     S.acct = { mail: v.mail.toLowerCase(), user: v.user, ph: await pwHash(v.pw) };
     S.me = Object.assign({}, S.me, { name: v.user, user: v.user, roles: v.roles, bio: '' });
-    S.auth = { mail: S.acct.mail, t: Date.now() }; S.welcomeClosed = false;
-    closeDlg(); location.hash = 'kiezkarte'; render(true); toast('Willkommen bei roofmates, @' + v.user + '! Such dir jetzt deinen Kiez aus.');
-    return;
+    S.auth = { mail: S.acct.mail, t: Date.now() }; welcomeGo(v.user); return;
   }
-  if (!v.pw) err.pw = 'Bitte gib dein Passwort ein.';
-  if (Object.keys(err).length) { authOpen('login', err, v); return; }
-  const a = S.acct;
-  if (!a || a.mail !== v.mail.toLowerCase() || a.ph !== await pwHash(v.pw)) { authOpen('login', { all: 'E-Mail oder Passwort stimmen nicht. Prüf deine Eingabe oder registrier dich neu.' }, v); return; }
-  S.auth = { mail: a.mail, t: Date.now() }; closeDlg(); location.hash = 'feed'; render(true); toast('Schön, dass du wieder da bist, @' + (S.me.user || a.user) + '!');
-});
+  if (id === 'loginForm') {
+    const a = S.acct;
+    if (!a || a.mail !== v.mail.toLowerCase() || a.ph !== await pwHash(v.pw)) { authOpen('login', { all: 'E-Mail oder Passwort stimmen nicht. Prüf deine Eingabe oder registrier dich neu.' }, v); return; }
+    S.auth = { mail: a.mail, t: Date.now() }; backGo(); return;
+  }
+  if (id === 'forgotForm') { authOpen('forgot', { done: 1, info: 'Im Prototyp verschicken wir noch keine E-Mails. Sobald die Anmeldung mit dem Server verbunden ist, kommt hier ein Link zum Zurücksetzen.' }, v); return; }
+  if (id === 'resetForm') { if (S.acct) S.acct.ph = await pwHash(v.pw); closeDlg(); toast('Dein neues Passwort ist gespeichert.'); return; }
+  if (id === 'deleteForm') { accountGone(); return; }
+}
+function accountGone() { const keep = { lcity: S.lcity }; S = Object.assign({}, DEF, keep); closeDlg(); location.hash = 'start'; render(true); toast('Dein Konto ist gelöscht.'); }
 Object.assign(ACT, {
   login: () => authOpen('login'),
   signup: () => authOpen('signup'),
-  logout: () => { S.auth = null; location.hash = 'start'; render(true); toast('Du bist abgemeldet. Bis bald!'); },
+  lforgot: () => { const m = dlg.querySelector('#lmail'); authOpen('forgot', null, { mail: m ? m.value.trim() : '' }); },
+  ldelete: () => authOpen('delete'),
+  lresend: async (el) => {
+    const m = el.dataset.m || (dlg.querySelector('#lmail') || {}).value || '';
+    if (!SB) { toast(SBDOWN() ? SBMSG.down : 'Im Prototyp verschicken wir noch keine E-Mails.'); return; }
+    el.disabled = true; const r = await SB.auth.resend({ type: 'signup', email: m, options: { emailRedirectTo: appUrl() } }); el.disabled = false;
+    toast(r.error ? (sbErr(r.error).all || 'Das hat nicht geklappt. Bitte versuch es noch einmal.') : 'Wir haben dir die Mail noch einmal geschickt.');
+  },
+  logout: async () => { if (SB) { try { await SB.auth.signOut(); } catch (e) {} } S.auth = null; location.hash = 'start'; render(true); toast('Du bist abgemeldet. Bis bald!'); },
   lcity: (el) => { S.lcity = el.dataset.k; render(true); },
   lpwtog: (el) => { const i = el.parentElement.querySelector('input'); const show = i.type === 'password'; i.type = show ? 'text' : 'password'; el.setAttribute('aria-label', show ? 'Passwort verbergen' : 'Passwort anzeigen'); el.classList.toggle('on', show); },
-  lforgot: () => { const m = dlg.querySelector('#lmail'); const box = dlg.querySelector('.lfor'); box.outerHTML = '<p class="lhint lfmsg">Gib oben deine E-Mail ein. Sobald die Anmeldung mit unserem Server verbunden ist, schicken wir dir hier einen Link zum Zurücksetzen.</p>'; if (m) m.focus(); },
   lrules: () => { openDlg('<div class="ldlg lrul"><button type="button" class="xbtn ldx" data-act="close" aria-label="Schließen">×</button><div class="leye">roofmates</div><h2>Community-Richtlinien</h2>' + RULES.map((r) => '<h3>' + r[0] + '</h3><ul>' + r[1].map((x) => '<li>' + x + '</li>').join('') + '</ul>').join('') + '<button type="button" class="btn lpsub" data-act="close">Verstanden</button></div>'); dlg.classList.add('ldlgw'); }
 });
-
 /* ---------- campus-style shell ---------- */
 const GROUPS = [
   ['mein', 'Mein roofmates', [['feed', '', 'Startseite'], ['profil', '', 'Profil'], ['nachrichten', '', 'Nachrichten']]],
@@ -3361,7 +3727,7 @@ function vProfil() {
   else if (tab === 'repost') list = '<p class="small vis">' + (me.priv ? ico('lock', 16) + ' Nur für deine Roofmates sichtbar' : ico('globe', 16) + ' Für alle sichtbar') + ' · Beiträge, die du weiter geteilt hast</p>' + (rep.length + repN.length ? rep.map(postCard).join('') + repN.map(newsCard).join('') : '<div class="rcard">Du hast noch nichts gerepostet. Tippe bei einem Beitrag auf „Reposten“, um ihn mit deinen Followern zu teilen.</div>');
   else list = '<p class="small vis">' + ico('lock', 16) + ' Nur für dich sichtbar · deine gemerkten Beiträge</p>' + (mk.length + mkN.length ? mk.map(postCard).join('') + mkN.map(newsCard).join('') : '<div class="rcard">Noch nichts gemerkt. Tippe bei einem Beitrag auf „Merken“.</div>');
   if (KKME.length && !S.kkAsked) setTimeout(kkAsk, 350);
-  return head + badgesCard() + termine + tabs + list + (S.auth ? '<div class="plogout"><span class="small">Angemeldet als ' + esc(S.auth.mail) + '</span><button class="btn out sm" data-act="logout">Abmelden</button></div>' : '');
+  return head + badgesCard() + termine + tabs + list + (S.auth ? '<div class="plogout"><span class="small">Angemeldet als ' + esc(S.auth.mail) + '</span><span class="plbtn"><button class="pldel" data-act="ldelete">Konto löschen</button><button class="btn out sm" data-act="logout">Abmelden</button></span></div>' : '');
 }
 function profCard() { return '<a class="lcard lprof" href="#profil" data-act="navgo" data-v="profil" data-x="fragen" aria-label="Dein Profil öffnen">' + avatar('me', 48) + '<div style="min-width:0"><div class="pn">' + esc(S.me.name) + '</div><div class="small">@' + esc(S.me.user) + '</div></div></a>'; }
 Object.assign(ACT, {
@@ -3420,7 +3786,7 @@ ACT.focusq = () => { MP.open = true; MP.step = 1; render(true); setTimeout(() =>
 document.addEventListener('click', (e) => { if (e.target.classList && e.target.classList.contains('mpov')) ACT.mpclose(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && MP.open && !dlg.open) ACT.mpclose(); });
 if (!DEMO) Object.keys(PEOPLE).forEach((k) => { if (k !== 'team') delete PEOPLE[k]; });
-render(false);
+sbStart();
 }
 </script>
 </body>
