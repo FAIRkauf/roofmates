@@ -1460,7 +1460,7 @@ body.lbody{background:#F7F2EA}
 .lfc p{margin:0;font-size:15px;line-height:1.5;color:var(--mute)}
 @media(max-width:1000px){.lfeat{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:760px){.lfeat{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.lfc{padding:18px 16px}.lfc h3{font-size:16px}.lfc p{font-size:14px}}
-@media(max-width:400px){.lfeat{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.lfeat{grid-template-columns:minmax(0,1fr);gap:10px}.lfc{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:14px;align-items:start;padding:16px}.lfc .lfi{grid-row:span 3;width:44px;height:44px}.lfc h3{margin:2px 0 4px}.lfc p,.lfc .lfl{grid-column:2}.lfhd p{font-size:16px}}
 .lfl{display:inline-block;margin-top:12px;font-weight:600;color:#2848A6;text-decoration:none}.lfl:hover{text-decoration:underline}
 .lnums{background:#FBF8F3;border-radius:28px;padding:30px 28px}
 .lnh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px}
@@ -1549,6 +1549,9 @@ body.guest .lprof{display:none}
 .lhreg{display:none}
 @media(max-width:470px){.lhfree{display:none}.lhreg{display:inline}}
 .lcalcm{padding-top:104px}
+@media(max-width:380px){.lphead{padding:6px 6px 6px 12px}.lphead .rmlogo{height:24px}.lhlog{padding:0 6px!important;font-size:13px!important;min-height:38px}.lphead .btn.lpink{padding:0 10px!important;font-size:13px!important;min-height:38px!important}.lhr{gap:2px}}
+@media(max-width:560px){.lsteps{gap:10px}.lsteps li{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:14px;row-gap:2px;padding:16px;border-radius:22px}.lsteps li::before{grid-row:span 2;margin:0}.lsteps b{font-size:17px}.lsteps span{font-size:14px}.lsec{margin-top:44px}.lhero.lscene{margin-bottom:40px}}
+@media(max-width:760px){.lphead{position:absolute}}
 @media(max-width:560px){.lcalcm{padding-top:84px}}
 </style>
 </head>
@@ -3119,7 +3122,7 @@ lsceneInit.tb = (cv) => { const t = cv.parentElement.querySelector('.lsctx'); re
 function lsceneInit() {
   const cv = document.getElementById('lsc'); if (!cv) return;
   clearInterval(lsceneInit.t);
-  const cw = cv.parentElement.clientWidth || 600, ch = cv.parentElement.clientHeight || 500, p = cw < 600 ? 4 : cw < 1000 ? 5 : cw < 1500 ? 6 : 7;
+  const cw = cv.parentElement.clientWidth || 600, ch = cv.parentElement.clientHeight || 500, p = cw < 600 ? 3 : cw < 1000 ? 5 : cw < 1500 ? 6 : 7;
   const W = Math.ceil(cw / p), H = Math.ceil(ch / p);
   cv.width = W; cv.height = H; cv.style.width = W * p + 'px'; cv.style.height = H * p + 'px';
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -3186,7 +3189,7 @@ function lsceneInit() {
       }
     }
   }
-  const mr = 6, mx = Math.round(W * 0.86), my = Math.min(Math.round(H * 0.42), Math.round(lsceneInit.tb(cv) / p) + mr + 4);
+  const mr = 6, mx = Math.round(W * 0.86), my = Math.min(Math.round(H * 0.64), Math.round(lsceneInit.tb(cv) / p) + mr + 5);
   const list = [], reach = Math.ceil(Math.max(W / 4, H)) + 40;
   for (let X0 = -reach; X0 < 120 + reach; X0 += 13) for (let Y0 = -reach; Y0 < 120 + reach; Y0 += 13) {
     const wx = 8 + Math.floor(r() * 3), wy = 8 + Math.floor(r() * 3), d = X0 + wx + Y0 + wy;
@@ -3195,18 +3198,28 @@ function lsceneInit() {
     if (sx - 2 * wx > W + 4 || sx + 2 * wy < -4 || sy - wx - wy > H + 4 || sy - wx - wy < H * 0.3) continue;
     const near = d > HX + HY + 8, top = near ? (sy - wx - wy - (4 + r() * 10)) : (H * (0.17 + r() * 0.22));
     let h = Math.round(sy - wx - wy - (sx + 2 * wy > mx - mr - 4 && sx - 2 * wx < mx + mr + 4 ? Math.max(top, my + mr + 9) : top)); if (near) h = Math.min(h, HH - 6); if (h < 5) h = 5; if (sx + 2 * wy > mx - mr - 4 && sx - 2 * wx < mx + mr + 4 && sy - wx - wy - h < my + mr + 9) continue;
-    list.push({ X0, Y0, wx, wy, h, ci: r() < 0.12 ? 2 : [0, 1, 3][Math.floor(r() * 3)], d, sx, sy, t: Math.floor(r() * 5) });
+    list.push({ X0, Y0, wx, wy, h, ci: r() < 0.12 ? 2 : [0, 1, 3][Math.floor(r() * 3)], d, sx, sy, t: r() < 0.45 ? 0 : Math.floor(r() * 5) });
   }
   list.sort((m, n) => m.d - n.d);
   const lim = HX + HY + HW + HD;
-  const tbs = lsceneInit.tb(cv) / p, [hcx, hcy] = S3(HX + HW / 2, HY + HD / 2, HH);
+  const [hcx, hcy] = S3(HX + HW / 2, HY + HD / 2, HH), sec = cv.parentElement.getBoundingClientRect();
+  const nogo = [...cv.parentElement.querySelectorAll('.lsctx h1, .lsctx p, .lsctx .btn')].map((el) => { const b = el.getBoundingClientRect(); return [(b.left - sec.left) / p - 4, (b.top - sec.top) / p - 3, (b.right - sec.left) / p + 4, (b.bottom - sec.top) / p + 3]; });
+  const hits = (x, y) => nogo.some((q) => x + 6 > q[0] && x - 6 < q[2] && y + 1 > q[1] && y - 14 < q[3]);
   const topOf = (o) => o.sy - o.wx - o.wy - o.h;
-  const cands = list.filter((o) => o.t !== 1 && o.t !== 2).map((o) => { o.q = o.t === 0 ? S3(o.X0 + o.wx / 2, o.Y0 + o.wy / 2, o.h) : S3(o.X0 + o.wx - 2, o.Y0 + o.wy - 2, o.h); return o; })
-    .filter((o) => { const [x, y] = o.q; return x > 8 && x < W - 8 && y - 14 > tbs + 4 && y < H - 8 && !(Math.abs(x - hcx) < 36 && Math.abs(y - hcy) < 40) && !(Math.abs(x - mx) < 14 && y - 14 < my + mr + 2)
-      && !list.some((o2) => o2.d > o.d && x + 5 > o2.sx - 2 * o2.wx && x - 5 < o2.sx + 2 * o2.wy && topOf(o2) < y && o2.sy > y - 14); });
-  for (let i = cands.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [cands[i], cands[j]] = [cands[j], cands[i]]; }
-  const picked = [], D = Math.max(30, Math.min(W, H) / 3), maxG = Math.max(3, Math.round(W * H / 5200));
-  cands.forEach((o) => { if (picked.length < maxG && picked.every((u) => Math.hypot(u.q[0] - o.q[0], (u.q[1] - o.q[1]) * 1.4) >= D)) { o.ppl = true; picked.push(o); } });
+  const okSpot = (o, x, y, lax) => x > 10 && x < W - 10 && y - 14 > 18 && !hits(x, y) && y < H - 6 && !(Math.abs(x - hcx) < 32 && Math.abs(y - hcy) < 30) && !(Math.abs(x - mx) < 14 && y - 14 < my + mr + 2)
+    && !list.some((o2) => o2.d > o.d && x + 3 > o2.sx - 2 * o2.wx + 2 && x - 3 < o2.sx + 2 * o2.wy - 2 && topOf(o2) < y - (lax ? 9 : 3) && o2.sy > y - (lax ? 2 : 10));
+  const mkCands = (lax) => list.filter((o) => !o.ppl && (o.t === 0 || o.t === 3 || o.t === 4)).filter((o) => {
+    const sp = o.t === 0 ? [[o.X0 + o.wx / 2, o.Y0 + o.wy / 2], [o.X0 + o.wx - 3, o.Y0 + 3], [o.X0 + 3, o.Y0 + o.wy - 3], [o.X0 + o.wx - 3, o.Y0 + o.wy - 3]] : [[o.X0 + o.wx - 2, o.Y0 + o.wy - 2], [o.X0 + o.wx - 2, o.Y0 + 3], [o.X0 + 3, o.Y0 + o.wy - 2]];
+    for (const [a, b] of sp) { const q = S3(a, b, o.h); if (okSpot(o, q[0], q[1], lax)) { o.q = q; return true; } }
+    return false;
+  });
+  const picked = [], D = Math.max(24, Math.min(W, H) / 4), maxG = Math.max(4, Math.min(6, Math.round(W * H / 4500)));
+  [false, true].forEach((lax) => {
+    if (picked.length >= 4) return;
+    const cands = mkCands(lax);
+    for (let i = cands.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [cands[i], cands[j]] = [cands[j], cands[i]]; }
+    cands.forEach((o) => { if (!o.ppl && picked.length < maxG && picked.every((u) => Math.hypot(u.q[0] - o.q[0], (u.q[1] - o.q[1]) * 1.4) >= D * (lax ? 0.8 : 1))) { o.ppl = true; picked.push(o); } });
+  });
   list.forEach((o) => { if (o.d <= lim) building(c, o); });
   const fg = mk(), g = fg.getContext('2d'), par = { t: C.house.par, l: C.house.l, r: C.house.r };
   box(g, HX, HY, 0, HW, HD, HH, C.house, 0.3);
